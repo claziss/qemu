@@ -3441,8 +3441,6 @@ arc_gen_LR(DisasCtxt *ctx, TCGv dest, TCGv src)
 {
     int ret = DISAS_NORETURN;
 
-    }
-
     TCGv temp_1 = tcg_temp_new();
     readAuxReg(temp_1, src);
     tcg_gen_mov_tl(dest, temp_1);

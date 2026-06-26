@@ -8,6 +8,20 @@
 #ifndef ARC_TARGET_ELF_H
 #define ARC_TARGET_ELF_H
 
+#ifdef TARGET_ARC64
+#define ELF_MACHINE  EM_ARC_COMPACT3_64
+#define ELF_CLASS    ELFCLASS64
+#define ELF_DATA     ELFDATA2LSB
+#else
+#define ELF_MACHINE  EM_ARC_COMPACT2
+#define ELF_CLASS    ELFCLASS32
+#define ELF_DATA     ELFDATA2LSB
+#endif
+
+#define ELF_PLATFORM "arc"
+
+#define USE_ELF_CORE_DUMP
+
 static inline const char *cpu_get_model(uint32_t eflags)
 {
     /* TYPE_ARC_CPU_ANY */

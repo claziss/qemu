@@ -3717,8 +3717,6 @@ arc_gen_LR (DisasCtxt *ctx, TCGv dest, TCGv src)
 {
   int ret = DISAS_NORETURN;
 
-  }
-
   TCGv temp_1 = tcg_temp_new();
   readAuxReg(temp_1, src);
   tcg_gen_andi_tl(temp_1, temp_1, 0xffffffff);
@@ -9392,8 +9390,6 @@ int
 arc_gen_LRL (DisasCtxt *ctx, TCGv dest, TCGv src)
 {
   int ret = DISAS_NORETURN;
-
-  }
 
   TCGv temp_1 = tcg_temp_new();
   readAuxReg(temp_1, src);

@@ -1,23 +1,11 @@
 #ifndef ARC_TARGET_MMAN_H
 #define ARC_TARGET_MMAN_H
 
-#define TARGET_MAP_ANONYMOUS        0x20
-#define TARGET_MAP_FIXED            0x10
-#define TARGET_MAP_GROWSDOWN        0x0100
-#define TARGET_MAP_DENYWRITE        0x0800
-#define TARGET_MAP_EXECUTABLE       0x1000
-#define TARGET_MAP_LOCKED           0x2000
-#define TARGET_MAP_NORESERVE        0x4000
-#define TARGET_MAP_POPULATE         0x8000
-#define TARGET_MAP_NONBLOCK         0x10000
-#define TARGET_MAP_STACK            0x20000
-#define TARGET_MAP_HUGETLB          0x40000
-#define TARGET_MAP_FIXED_NOREPLACE  0x100000
+/* ARC uses Linux generic mmap flags layout */
+#include "../generic/target_mman.h"
 
-#define TARGET_MADV_DONTNEED        4
-
-#define TARGET_MS_ASYNC     1
-#define TARGET_MS_SYNC      4
-#define TARGET_MS_INVALIDATE 2
+/* ARC-specific MAP flags */
+#define TASK_UNMAPPED_BASE      0x40000000ul
+#define ELF_ET_DYN_BASE         (TASK_UNMAPPED_BASE + 0x1000000)
 
 #endif
