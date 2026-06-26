@@ -1,7 +1,7 @@
 #ifndef ARC_BOOT_H
 #define ARC_BOOT_H
 
-#include "hw/hw.h"
+#include "exec/hwaddr.h"
 #include "cpu.h"
 
 struct arc_boot_info {

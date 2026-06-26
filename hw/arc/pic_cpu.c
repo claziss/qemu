@@ -22,8 +22,7 @@
 #include "qemu/osdep.h"
 #include "cpu.h"
 #include "irq.h"
-#include "hw/hw.h"
-#include "hw/irq.h"
+#include "hw/core/irq.h"
 #include "qemu/log.h"
 #include "hw/arc/cpudevs.h"
 

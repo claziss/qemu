@@ -21,7 +21,6 @@
 #include "qemu/osdep.h"
 #include "qapi/error.h"
 #include "cpu.h"
-#include "hw/hw.h"
 #include "hw/boards.h"
 #include "elf.h"
 #include "hw/char/serial.h"
@@ -122,6 +121,7 @@ static void arc_sim_machine_init(MachineClass *mc)
     mc->max_cpus = 1;
     mc->is_default = false;
     mc->no_serial = 1;
+    mc->default_ram_id = "arc.ram";
 #ifdef TARGET_ARC64
     mc->default_cpu_type = TYPE_ARC_CPU_HS6X;
 #else
