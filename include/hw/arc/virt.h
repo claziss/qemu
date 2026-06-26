@@ -22,7 +22,7 @@
 #define HW_ARC_VIRT_H
 
 #include "qom/object.h"
-#include "hw/qdev-properties.h"
+#include "hw/core/qdev-properties.h"
 
 /* Parent virtual machine class data */
 struct ARCVirtMachineClass {

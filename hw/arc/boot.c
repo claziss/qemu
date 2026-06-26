@@ -21,7 +21,7 @@
 #include "qemu/osdep.h"
 #include "boot.h"
 #include "elf.h"
-#include "hw/loader.h"
+#include "hw/core/loader.h"
 #include "qemu/error-report.h"
 #include "qemu/units.h"
 

@@ -25,7 +25,7 @@
 #include "elf.h"
 #include "hw/char/serial.h"
 #include "net/net.h"
-#include "hw/loader.h"
+#include "hw/core/loader.h"
 #include "exec/memory.h"
 #include "exec/address-spaces.h"
 #include "sysemu/reset.h"

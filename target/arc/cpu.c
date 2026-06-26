@@ -25,7 +25,7 @@
 #include "exec/log.h"
 #include "mmu-common.h"
 #include "mpu.h"
-#include "hw/qdev-properties.h"
+#include "hw/core/qdev-properties.h"
 #include "irq.h"
 #include "hw/arc/cpudevs.h"
 #include "timer.h"
