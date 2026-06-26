@@ -20,13 +20,12 @@ gen = custom_target('gen-decoder',
                         '--arcv3hs5x', '@OUTPUT3@',
                         '--arcv3hs6x', '@OUTPUT4@'])
 
-arc_softmmu_ss = ss.source_set()
-arc_softmmu_ss.add(gen)
-arc_softmmu_ss.add(when: 'TARGET_ARC32', if_true: gen32)
-arc_softmmu_ss.add(when: 'TARGET_ARC64', if_true: gen64)
-arc_softmmu_ss.add(when: 'CONFIG_USER_ONLY', if_false: files('arc-semi.c'))
+arc_ss = ss.source_set()
+arc_ss.add(gen)
+arc_ss.add(when: 'TARGET_ARC32', if_true: gen32)
+arc_ss.add(when: 'TARGET_ARC64', if_true: gen64)
 
-arc_softmmu_ss.add(files(
+arc_ss.add(files(
   'translate.c',
   'helper.c',
   'cpu.c',
@@ -53,5 +52,8 @@ arc_softmmu_ss.add(files(
   'fpu-helper-v2.c',
 ))
 
-target_arch += {'arc': arc_softmmu_ss}
-target_softmmu_arch += {'arc': arc_softmmu_ss}
+arc_system_ss = ss.source_set()
+arc_system_ss.add(files('arc-semi.c'))
+
+target_arch += {'arc': arc_ss}
+target_system_arch += {'arc': arc_system_ss}
