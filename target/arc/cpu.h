@@ -33,7 +33,7 @@ typedef struct CPUArchState CPUARCState;
 #include "target/arc/cache.h"
 #include "target/arc/arconnect.h"
 
-#include "hw/registerfields.h"
+#include "hw/core/registerfields.h"
 
 #define ARC_CPU_TYPE_SUFFIX "-" TYPE_ARC_CPU
 #define ARC_CPU_TYPE_NAME(name) (name ARC_CPU_TYPE_SUFFIX)
@@ -399,10 +399,15 @@ static inline bool is_user_mode(const CPUARCState *env)
 #define cpu_signal_handler  cpu_arc_signal_handler
 #define cpu_init(cpu_model) cpu_generic_init(TYPE_ARC_CPU, cpu_model)
 
-#include "exec/cpu-all.h"
+/* exec/cpu-all.h split in QEMU 9+; include the relevant successors */
+#include "exec/cpu-common.h"
+#include "exec/page-protection.h"
+#include "exec/target_page.h"
+#include "exec/cputlb.h"
 
-static inline int cpu_mmu_index(const CPUARCState *env, bool ifetch)
+static inline int cpu_mmu_index(CPUState *cs, bool ifetch)
 {
+    CPUARCState *env = cpu_env(cs);
     return GET_STATUS_BIT(env->stat, Uf) != 0 ? 1 : 0;
 }
 
@@ -415,7 +420,7 @@ static inline void cpu_get_tb_cpu_state(CPUARCState *env, target_ulong *pc,
     *pflags = 0;
 
 #ifndef CONFIG_USER_ONLY
-    *pflags |= cpu_mmu_index(env, 0);
+    *pflags |= cpu_mmu_index(env_cpu(env), 0);
 #endif
 }
 
@@ -470,7 +475,5 @@ hwaddr arc_mmu_debug_translate(CPUARCState *env, vaddr addr);
 void arc_mmu_disable(CPUARCState *env);
 
 #define MMU_USER_IDX 1
-
-#include "exec/cpu-all.h"
 
 #endif /* !defined (CPU_ARC_H) */

@@ -31,7 +31,7 @@
 #include "qemu/main-loop.h"
 #include "irq.h"
 #include "sysemu/sysemu.h"
-#include "exec/exec-all.h"
+#include "exec/translation-block.h"
 #include "target/arc/arconnect.h"
 #include "qemu/log.h"
 

@@ -21,7 +21,7 @@
 #include "qemu/osdep.h"
 #include "target/arc/regs.h"
 #include "cpu.h"
-#include "exec/exec-all.h"
+#include "exec/translation-block.h"
 #include "mmu-v6.h"
 #include "qemu/error-report.h"
 #include "qemu/log.h"

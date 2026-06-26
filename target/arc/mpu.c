@@ -21,7 +21,7 @@
 
 #include "qemu/osdep.h"
 #include "mpu.h"
-#include "exec/exec-all.h"
+#include "exec/translation-block.h"
 #include "mmu.h"
 #include "qemu/log.h"
 

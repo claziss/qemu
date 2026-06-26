@@ -20,12 +20,11 @@
 
 #include "qemu/osdep.h"
 #ifndef CONFIG_USER_ONLY
-#include "hw/hw.h"
 #endif
 #include "cpu.h"
 #include "target/arc/regs.h"
 #include "target/arc/cache.h"
-#include "exec/exec-all.h"
+#include "exec/translation-block.h"
 
 /* TODO: Revisit this code to optimize which addresses get invalidated. */
 static void

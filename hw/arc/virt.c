@@ -17,7 +17,7 @@
 #include "qemu/units.h"
 #include "qapi/error.h"
 #include "boot.h"
-#include "hw/boards.h"
+#include "hw/core/boards.h"
 #include "hw/char/serial.h"
 #include "exec/address-spaces.h"
 #include "sysemu/reset.h"

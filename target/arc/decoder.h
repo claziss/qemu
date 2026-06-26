@@ -429,7 +429,7 @@ struct arc_flag_class
      * flags as well.
      */
     long long int (*extract) (unsigned long long instruction,
-			      bfd_boolean * invalid ATTRIBUTE_UNUSED);
+			      bool * invalid ATTRIBUTE_UNUSED);
 };
 
 /*

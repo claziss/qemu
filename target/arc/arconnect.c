@@ -23,7 +23,7 @@
 #include "target/arc/regs.h"
 #include "target/arc/cpu.h"
 #include "target/arc/arconnect.h"
-#include "hw/irq.h"
+#include "hw/core/irq.h"
 
 #define ICI_IRQ 19
 
