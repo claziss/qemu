@@ -195,7 +195,7 @@ void setup_rt_frame(int sig, struct target_sigaction *ka,
     stash_usr_regs(sf, env, set);
 
     if (ka->sa_flags & TARGET_SA_SIGINFO) {
-        host_to_target_siginfo(&sf->info, info);
+        sf->info = *info;
         __put_user(0, &sf->uc.uc_flags);
         __put_user(0, &sf->uc.uc_link);
         target_save_altstack(&sf->uc.uc_stack, env);

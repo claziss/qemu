@@ -24,6 +24,7 @@
 #include "cpu.h"
 #include "exec/translation-block.h"
 #include "accel/tcg/cpu-loop.h"
+#include "accel/tcg/cpu-mmu-index.h"
 #include "qemu/log.h"
 #include "mmu.h"
 

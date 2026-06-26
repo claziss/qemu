@@ -97,7 +97,7 @@ arc_autogen_base32_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)          \
     TCGv_i64 r64_c = tcg_temp_new_i64();                                   \
     ARC_GEN_SRC_ ## B_REG_INFO ## _UNSIGNED(b);                            \
     ARC_GEN_SRC_ ## C_REG_INFO ## _UNSIGNED(c);                            \
-    HELPER(r64_a, cpu_env, r64_b, r64_c);                                  \
+    HELPER(r64_a, tcg_env, r64_b, r64_c);                                  \
     ARC_GEN_DST_##A_REG_INFO(a);                                           \
 }
 
@@ -113,7 +113,7 @@ arc_autogen_base32_##HELPER(DisasCtxt *ctx, TCGv a, TCGv b)                  \
     TCGv_i64 r64_b = tcg_temp_new_i64();                                     \
     ARC_GEN_SRC_ ## A_REG_INFO ## _UNSIGNED(a);                              \
     ARC_GEN_SRC_ ## B_REG_INFO ## _UNSIGNED(b);                              \
-    gen_helper_ ## HELPER(cpu_env, r64_a, r64_b);                            \
+    gen_helper_ ## HELPER(tcg_env, r64_a, r64_b);                            \
 }
 
 /*
@@ -202,7 +202,7 @@ arc_gen_FLAG(DisasCtxt *ctx, TCGv src)
     tcg_gen_xori_tl(temp_2, temp_1, 1);
     tcg_gen_andi_tl(temp_2, temp_2, 1);
     tcg_gen_brcond_tl(TCG_COND_EQ, temp_2, arc_true, done_1);
-    gen_helper_get_status32(temp_14, cpu_env);
+    gen_helper_get_status32(temp_14, tcg_env);
     tcg_gen_mov_tl(status32, temp_14);
     TCGLabel *else_2 = gen_new_label();
     TCGLabel *done_2 = gen_new_label();
@@ -257,7 +257,7 @@ arc_gen_FLAG(DisasCtxt *ctx, TCGv src)
     ReplMask(status32, src, temp_28);
     gen_set_label(done_4);
     gen_set_label(done_2);
-    gen_helper_set_status32(cpu_env, status32);
+    gen_helper_set_status32(tcg_env, status32);
     gen_set_label(done_1);
 
     return ret;
@@ -354,7 +354,7 @@ arc_gen_KFLAG(DisasCtxt *ctx, TCGv src)
     tcg_gen_xori_tl(temp_2, temp_1, 1);
     tcg_gen_andi_tl(temp_2, temp_2, 1);
     tcg_gen_brcond_tl(TCG_COND_EQ, temp_2, arc_true, done_1);
-    gen_helper_get_status32(temp_14, cpu_env);
+    gen_helper_get_status32(temp_14, tcg_env);
     tcg_gen_mov_tl(status32, temp_14);
     TCGLabel *else_2 = gen_new_label();
     TCGLabel *done_2 = gen_new_label();
@@ -413,7 +413,7 @@ arc_gen_KFLAG(DisasCtxt *ctx, TCGv src)
     ReplMask(status32, src, temp_30);
     gen_set_label(done_4);
     gen_set_label(done_2);
-    gen_helper_set_status32(cpu_env, status32);
+    gen_helper_set_status32(tcg_env, status32);
     gen_set_label(done_1);
 
     return ret;
@@ -3441,8 +3441,6 @@ arc_gen_LR(DisasCtxt *ctx, TCGv dest, TCGv src)
 {
     int ret = DISAS_NORETURN;
 
-    if (tb_cflags(ctx->base.tb) & CF_USE_ICOUNT) {
-        gen_io_start();
     }
 
     TCGv temp_1 = tcg_temp_new();
@@ -5022,7 +5020,7 @@ arc_gen_BL(DisasCtxt *ctx, TCGv offset ATTRIBUTE_UNUSED)
 
         /* Save the PC, in case cpu_lduw_code() rasises an exception. */
         updatei_pcs(ctx->cpc);
-        ds_insn = (uint16_t) cpu_lduw_code(ctx->env, ctx->npc);
+        ds_insn = (uint16_t) translator_lduw(ctx->env, &ctx->base, ctx->npc);
         ds_len = arc_insn_length(ds_insn, cpu->family);
         save_addr = ctx->npc + ds_len;
     }
@@ -5099,7 +5097,7 @@ arc_gen_JL(DisasCtxt *ctx, TCGv target)
 
         /* Save the PC, in case cpu_lduw_code() rasises an exception. */
         updatei_pcs(ctx->cpc);
-        ds_insn = (uint16_t) cpu_lduw_code(ctx->env, ctx->npc);
+        ds_insn = (uint16_t) translator_lduw(ctx->env, &ctx->base, ctx->npc);
         ds_len = arc_insn_length(ds_insn, cpu->family);
         save_addr = ctx->npc + ds_len;
     }
@@ -5957,7 +5955,7 @@ arc_gen_LLOCK(DisasCtxt *ctx, TCGv dest, TCGv src)
 {
     int ret = DISAS_NEXT;
 #ifndef ARM_LIKE_LLOCK_SCOND
-    gen_helper_llock(dest, cpu_env, src);
+    gen_helper_llock(dest, tcg_env, src);
 #else
     tcg_gen_qemu_ld_tl(cpu_exclusive_val, src, ctx->mem_idx, MO_UL);
     tcg_gen_mov_tl(dest, cpu_exclusive_val);
@@ -5982,7 +5980,7 @@ arc_gen_LLOCKD(DisasCtxt *ctx, TCGv dest, TCGv src)
     TCGv_i64 temp_2 = tcg_temp_new_i64();
 
 #ifndef ARM_LIKE_LLOCK_SCOND
-    gen_helper_llockd(temp_1, cpu_env, src);
+    gen_helper_llockd(temp_1, tcg_env, src);
 #else
     tcg_gen_qemu_ld_i64(temp_1, src, ctx->mem_idx, MO_UQ);
     tcg_gen_mov_tl(cpu_exclusive_addr, src);
@@ -6012,7 +6010,7 @@ arc_gen_SCOND(DisasCtxt *ctx, TCGv addr, TCGv value)
     int ret = DISAS_NEXT;
 #ifndef ARM_LIKE_LLOCK_SCOND
     TCGv temp_4 = tcg_temp_new();
-    gen_helper_scond(temp_4, cpu_env, addr, value);
+    gen_helper_scond(temp_4, tcg_env, addr, value);
     setZFlag(temp_4);
 #else
     TCGLabel *fail_label = gen_new_label();
@@ -6066,7 +6064,7 @@ arc_gen_SCONDD(DisasCtxt *ctx, TCGv addr, TCGv value)
 
 #ifndef ARM_LIKE_LLOCK_SCOND
     TCGv temp_5 = tcg_temp_new();
-    gen_helper_scondd(temp_5, cpu_env, addr, temp_1);
+    gen_helper_scondd(temp_5, tcg_env, addr, temp_1);
     setZFlag(temp_5);
 #else
     TCGLabel *fail_label = gen_new_label();
@@ -7453,7 +7451,7 @@ arc_gen_FCVT32(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 {
     ARC_GEN_SEMFUNC_INIT();
 
-    gen_helper_fcvt32(a, cpu_env, b, c);
+    gen_helper_fcvt32(a, tcg_env, b, c);
 
     ARC_GEN_SEMFUNC_DEINIT();
 
@@ -7475,7 +7473,7 @@ arc_gen_FCVT32_64(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 
     TCGv_i64 r64_a = tcg_temp_new_i64();
 
-    gen_helper_fcvt32_64(r64_a, cpu_env, b, c);
+    gen_helper_fcvt32_64(r64_a, tcg_env, b, c);
     tcg_gen_extr_i64_i32(a, nextRegWithNull(a), r64_a);
 
 
@@ -7502,7 +7500,7 @@ arc_gen_FCVT64(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
     TCGv_i64 r64_b = tcg_temp_new_i64();
 
     arc_gen_next_register_i32_i64(ctx, r64_b, b);
-    gen_helper_fcvt64(r64_a, cpu_env, r64_b, c);
+    gen_helper_fcvt64(r64_a, tcg_env, r64_b, c);
     tcg_gen_extr_i64_i32(a, nextRegWithNull(a), r64_a);
 
 
@@ -7528,7 +7526,7 @@ arc_gen_FCVT64_32(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
     TCGv_i64 r64_c = tcg_temp_new_i64();
 
     arc_gen_next_register_i32_i64(ctx, r64_b, b);
-    gen_helper_fcvt64_32(a, cpu_env, r64_b, c);
+    gen_helper_fcvt64_32(a, tcg_env, r64_b, c);
 
 
     ARC_GEN_SEMFUNC_DEINIT();
@@ -7546,7 +7544,7 @@ int arc_gen_FSADD(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 {
     ARC_GEN_SEMFUNC_INIT();
 
-    gen_helper_fsadd32(a, cpu_env, b, c);
+    gen_helper_fsadd32(a, tcg_env, b, c);
 
     ARC_GEN_SEMFUNC_DEINIT();
 
@@ -7582,7 +7580,7 @@ int arc_gen_FSSUB(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 {
     ARC_GEN_SEMFUNC_INIT();
 
-    gen_helper_fssub32(a, cpu_env, b, c);
+    gen_helper_fssub32(a, tcg_env, b, c);
 
     ARC_GEN_SEMFUNC_DEINIT();
 
@@ -7617,7 +7615,7 @@ int arc_gen_FSDIV(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 {
     ARC_GEN_SEMFUNC_INIT();
 
-    gen_helper_fsdiv32(a, cpu_env, b, c);
+    gen_helper_fsdiv32(a, tcg_env, b, c);
 
     ARC_GEN_SEMFUNC_DEINIT();
 
@@ -7652,7 +7650,7 @@ int arc_gen_FSMUL(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 {
     ARC_GEN_SEMFUNC_INIT();
 
-    gen_helper_fsmul32(a, cpu_env, b, c);
+    gen_helper_fsmul32(a, tcg_env, b, c);
 
     ARC_GEN_SEMFUNC_DEINIT();
 
@@ -7687,7 +7685,7 @@ int arc_gen_FSSQRT(DisasCtxt *ctx, TCGv a, TCGv b)
 {
     ARC_GEN_SEMFUNC_INIT();
 
-    gen_helper_fssqrt32(a, cpu_env, b);
+    gen_helper_fssqrt32(a, tcg_env, b);
 
     ARC_GEN_SEMFUNC_DEINIT();
 
@@ -7708,7 +7706,7 @@ int arc_gen_FDSQRT(DisasCtxt *ctx, TCGv a, TCGv b)
     TCGv_i64 r64_b = tcg_temp_new_i64();
     arc_gen_next_register_i32_i64(ctx, r64_b, b);
 
-    gen_helper_fdsqrt(r64_a, cpu_env, r64_b);
+    gen_helper_fdsqrt(r64_a, tcg_env, r64_b);
     tcg_gen_extr_i64_i32(a, nextRegWithNull(a), r64_a);
 
 
@@ -7736,7 +7734,7 @@ int arc_gen_FSMADDv2(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
     tcg_gen_extu_i32_i64(r64_c, c);
     tcg_gen_extu_i32_i64(acc, cpu_acclo);
 
-    gen_helper_fsmadd(r64_a, cpu_env, r64_b, r64_c, acc);
+    gen_helper_fsmadd(r64_a, tcg_env, r64_b, r64_c, acc);
 
     tcg_gen_extrl_i64_i32(a, r64_a);
     /* Unlike v3 accumulator usage, v2 does not */
@@ -7766,7 +7764,7 @@ int arc_gen_FDMADDv2(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
     arc_gen_next_register_i32_i64(ctx, r64_c, c);
     tcg_gen_concat_i32_i64(acc, cpu_acclo, cpu_acchi);
 
-    gen_helper_fdmadd(r64_a, cpu_env, r64_b, r64_c, acc);
+    gen_helper_fdmadd(r64_a, tcg_env, r64_b, r64_c, acc);
 
     tcg_gen_extr_i64_i32(a, nextRegWithNull(a), r64_a);
 
@@ -7795,7 +7793,7 @@ int arc_gen_FSMSUBv2(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
     tcg_gen_extu_i32_i64(r64_c, c);
     tcg_gen_extu_i32_i64(acc, cpu_acclo);
 
-    gen_helper_fsmsub(r64_a, cpu_env, r64_b, r64_c, acc);
+    gen_helper_fsmsub(r64_a, tcg_env, r64_b, r64_c, acc);
 
     tcg_gen_extrl_i64_i32(a, r64_a);
 
@@ -7824,7 +7822,7 @@ int arc_gen_FDMSUBv2(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
     arc_gen_next_register_i32_i64(ctx, r64_c, c);
     tcg_gen_concat_i32_i64(acc, cpu_acclo, cpu_acchi);
 
-    gen_helper_fdmsub(r64_a, cpu_env, r64_b, r64_c, acc);
+    gen_helper_fdmsub(r64_a, tcg_env, r64_b, r64_c, acc);
 
     tcg_gen_extr_i64_i32(a, nextRegWithNull(a), r64_a);
 

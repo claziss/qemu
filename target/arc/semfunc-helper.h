@@ -58,7 +58,7 @@ typedef enum ARC_COND {
 } ARC_COND;
 
 #define ARC_HELPER(NAME, RET, ...) \
-    gen_helper_##NAME(RET, cpu_env, __VA_ARGS__)
+    gen_helper_##NAME(RET, tcg_env, __VA_ARGS__)
 
 
 enum arc_registers {
@@ -202,7 +202,7 @@ void arc_gen_get_bit(TCGv ret, TCGv a, TCGv pos);
 
 #define getRegIndex(R, ID)  tcg_gen_movi_tl(R, (int) ID)
 
-#define readAuxReg(R, A)    gen_helper_lr(R, cpu_env, A)
+#define readAuxReg(R, A)    gen_helper_lr(R, tcg_env, A)
 /*
  * Here, by returning DISAS_UPDATE we are making SR the end
  * of a Translation Block (TB). This is necessary because
@@ -214,7 +214,7 @@ void arc_gen_get_bit(TCGv ret, TCGv a, TCGv pos);
  */
 #define writeAuxReg(NAME, B)             \
     do {                                 \
-        gen_helper_sr(cpu_env, B, NAME); \
+        gen_helper_sr(tcg_env, B, NAME); \
         ret = DISAS_UPDATE;              \
     } while (0)
 
@@ -232,7 +232,7 @@ void arc_gen_get_bit(TCGv ret, TCGv a, TCGv pos);
  */
 #define helperEnter(U6)                 \
     do {                                \
-        gen_helper_enter(cpu_env, U6);  \
+        gen_helper_enter(tcg_env, U6);  \
         ret = DISAS_UPDATE;             \
     } while (0)
 
@@ -240,7 +240,7 @@ void arc_gen_get_bit(TCGv ret, TCGv a, TCGv pos);
 #define helperLeave(U7)                                           \
     do {                                                          \
         tcg_gen_movi_tl(cpu_pc, ctx->cpc);                        \
-        gen_helper_leave(cpu_env, U7);                            \
+        gen_helper_leave(tcg_env, U7);                            \
         TCGv jump_to_blink = tcg_temp_new();                \
         TCGLabel *done = gen_new_label();                         \
         tcg_gen_shri_tl(jump_to_blink, U7, 6);                    \

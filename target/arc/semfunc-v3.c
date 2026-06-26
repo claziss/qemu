@@ -107,7 +107,7 @@ arc_gen_FLAG (DisasCtxt *ctx, TCGv src)
   tcg_gen_setcond_tl(TCG_COND_EQ, temp_1, cc_flag, arc_true);
   tcg_gen_xori_tl(temp_2, temp_1, 1); tcg_gen_andi_tl(temp_2, temp_2, 1);;
   tcg_gen_brcond_tl(TCG_COND_EQ, temp_2, arc_true, done_1);;
-  gen_helper_get_status32(temp_14, cpu_env);
+  gen_helper_get_status32(temp_14, tcg_env);
   tcg_gen_mov_tl(status32, temp_14);
   TCGLabel *else_2 = gen_new_label();
   TCGLabel *done_2 = gen_new_label();
@@ -177,7 +177,7 @@ arc_gen_FLAG (DisasCtxt *ctx, TCGv src)
   ReplMask(status32, src, temp_28);
   gen_set_label(done_4);
   gen_set_label(done_2);
-  gen_helper_set_status32(cpu_env, status32);
+  gen_helper_set_status32(tcg_env, status32);
   gen_set_label(done_1);
 
   return ret;
@@ -274,7 +274,7 @@ arc_gen_KFLAG (DisasCtxt *ctx, TCGv src)
   tcg_gen_setcond_tl(TCG_COND_EQ, temp_1, cc_flag, arc_true);
   tcg_gen_xori_tl(temp_2, temp_1, 1); tcg_gen_andi_tl(temp_2, temp_2, 1);;
   tcg_gen_brcond_tl(TCG_COND_EQ, temp_2, arc_true, done_1);;
-  gen_helper_get_status32(temp_14, cpu_env);
+  gen_helper_get_status32(temp_14, tcg_env);
   tcg_gen_mov_tl(status32, temp_14);
   TCGLabel *else_2 = gen_new_label();
   TCGLabel *done_2 = gen_new_label();
@@ -348,7 +348,7 @@ arc_gen_KFLAG (DisasCtxt *ctx, TCGv src)
   ReplMask(status32, src, temp_30);
   gen_set_label(done_4);
   gen_set_label(done_2);
-  gen_helper_set_status32(cpu_env, status32);
+  gen_helper_set_status32(tcg_env, status32);
   gen_set_label(done_1);
 
   return ret;
@@ -3717,8 +3717,6 @@ arc_gen_LR (DisasCtxt *ctx, TCGv dest, TCGv src)
 {
   int ret = DISAS_NORETURN;
 
-  if (tb_cflags(ctx->base.tb) & CF_USE_ICOUNT) {
-      gen_io_start();
   }
 
   TCGv temp_1 = tcg_temp_new();
@@ -5255,7 +5253,7 @@ arc_gen_BL(DisasCtxt *ctx, TCGv offset ATTRIBUTE_UNUSED)
 
         /* Save the PC, in case cpu_lduw_code() rasises an exception. */
         updatei_pcs(ctx->cpc);
-        ds_insn = (uint16_t) cpu_lduw_code(ctx->env, ctx->npc);
+        ds_insn = (uint16_t) translator_lduw(ctx->env, &ctx->base, ctx->npc);
         ds_len = arc_insn_length(ds_insn, cpu->family);
         save_addr = ctx->npc + ds_len;
     }
@@ -5332,7 +5330,7 @@ arc_gen_JL(DisasCtxt *ctx, TCGv target)
 
         /* Save the PC, in case cpu_lduw_code() rasises an exception. */
         updatei_pcs(ctx->cpc);
-        ds_insn = (uint16_t) cpu_lduw_code(ctx->env, ctx->npc);
+        ds_insn = (uint16_t) translator_lduw(ctx->env, &ctx->base, ctx->npc);
         ds_len = arc_insn_length(ds_insn, cpu->family);
         save_addr = ctx->npc + ds_len;
     }
@@ -6262,7 +6260,7 @@ arc_gen_LLOCK(DisasCtxt *ctx, TCGv dest, TCGv src)
 {
     int ret = DISAS_NEXT;
 #ifndef ARM_LIKE_LLOCK_SCOND
-    gen_helper_llock(dest, cpu_env, src);
+    gen_helper_llock(dest, tcg_env, src);
 #else
     tcg_gen_qemu_ld_tl(cpu_exclusive_val, src, ctx->mem_idx, MO_UL);
     tcg_gen_mov_tl(dest, cpu_exclusive_val);
@@ -6281,7 +6279,7 @@ arc_gen_LLOCKL(DisasCtxt *ctx, TCGv dest, TCGv src)
 {
     int ret = DISAS_NEXT;
 #ifndef ARM_LIKE_LLOCK_SCOND
-    gen_helper_llockl(dest, cpu_env, src);
+    gen_helper_llockl(dest, tcg_env, src);
 #else
     tcg_gen_qemu_ld_tl(cpu_exclusive_val, src, ctx->mem_idx, MO_UQ);
     tcg_gen_mov_tl(dest, cpu_exclusive_val);
@@ -6302,7 +6300,7 @@ arc_gen_SCOND(DisasCtxt *ctx, TCGv addr, TCGv value)
     int ret = DISAS_NEXT;
 #ifndef ARM_LIKE_LLOCK_SCOND
     TCGv temp_4 = tcg_temp_new();
-    gen_helper_scond(temp_4, cpu_env, addr, value);
+    gen_helper_scond(temp_4, tcg_env, addr, value);
     setZFlag(temp_4);
 #else
     TCGLabel *fail_label = gen_new_label();
@@ -6341,7 +6339,7 @@ arc_gen_SCONDL(DisasCtxt *ctx, TCGv addr, TCGv value)
     int ret = DISAS_NEXT;
 #ifndef ARM_LIKE_LLOCK_SCOND
     TCGv temp_4 = tcg_temp_new();
-    gen_helper_scondl(temp_4, cpu_env, addr, value);
+    gen_helper_scondl(temp_4, tcg_env, addr, value);
     setZFlag(temp_4);
 #else
     TCGLabel *fail_label = gen_new_label();
@@ -9395,8 +9393,6 @@ arc_gen_LRL (DisasCtxt *ctx, TCGv dest, TCGv src)
 {
   int ret = DISAS_NORETURN;
 
-  if (tb_cflags(ctx->base.tb) & CF_USE_ICOUNT) {
-      gen_io_start();
   }
 
   TCGv temp_1 = tcg_temp_new();
@@ -12143,7 +12139,7 @@ inline int                                                      \
 arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c, TCGv d)  \
 {                                                               \
     int ret = DISAS_NEXT;                                       \
-    gen_helper_##HELPER(a, cpu_env, b, c, d);                   \
+    gen_helper_##HELPER(a, tcg_env, b, c, d);                   \
     return ret;                                                 \
 }
 
@@ -12186,7 +12182,7 @@ int                                                     \
 arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)  \
 {                                                       \
     int ret = DISAS_NEXT;                               \
-    gen_helper_##HELPER(a, cpu_env, b, c);              \
+    gen_helper_##HELPER(a, tcg_env, b, c);              \
     return ret;                                         \
 }
 
@@ -12231,7 +12227,7 @@ inline int                                      \
 arc_gen_##NAME(DisasCtxt *ctx, TCGv b, TCGv c)  \
 {                                               \
     int ret = DISAS_NEXT;                       \
-    gen_helper_##HELPER(cpu_env, b, c);         \
+    gen_helper_##HELPER(tcg_env, b, c);         \
     return ret;                                 \
 }
 
@@ -12284,7 +12280,7 @@ inline int                                      \
 arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b)  \
 {                                               \
     int ret = DISAS_NEXT;                       \
-    gen_helper_##HELPER(a, cpu_env, b);         \
+    gen_helper_##HELPER(a, tcg_env, b);         \
     return ret;                                 \
 }
 
@@ -12453,7 +12449,7 @@ int arc_gen_VF##TYPE##INS(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c) \
     tcg_gen_brcondi_tl(TCG_COND_GE, b, mid_index, do_next_reg);   \
                                                                   \
     TCGv size = tcg_constant_tl(SIZE);                               \
-    gen_helper_vfins(a, cpu_env, a, b, c, size);                  \
+    gen_helper_vfins(a, tcg_env, a, b, c, size);                  \
                                                                   \
     tcg_gen_br(did_first_reg);                                    \
     gen_set_label(do_next_reg);                                   \
@@ -12464,7 +12460,7 @@ int arc_gen_VF##TYPE##INS(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c) \
     TCGv reg = nextFPURegWithNull(ctx, a);                        \
     TCGv size1 = tcg_constant_tl(SIZE);                              \
                                                                   \
-    gen_helper_vfins(reg, cpu_env, reg, index, c, size1);         \
+    gen_helper_vfins(reg, tcg_env, reg, index, c, size1);         \
                                                                   \
                                                                   \
     gen_set_label(did_first_reg);                                 \
@@ -12507,7 +12503,7 @@ int arc_gen_VF##TYPE##EXT(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c) \
     tcg_gen_brcondi_tl(TCG_COND_GE, c, mid_index, do_next_reg);   \
                                                                   \
     TCGv size = tcg_constant_tl(SIZE);                               \
-    gen_helper_vfext(a, cpu_env, b, c, size);                     \
+    gen_helper_vfext(a, tcg_env, b, c, size);                     \
                                                                   \
     tcg_gen_br(did_first_reg);                                    \
     gen_set_label(do_next_reg);                                   \
@@ -12518,7 +12514,7 @@ int arc_gen_VF##TYPE##EXT(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c) \
     TCGv reg = nextFPUReg(ctx, b);                                \
     TCGv size1 = tcg_constant_tl(SIZE);                              \
                                                                   \
-    gen_helper_vfext(a, cpu_env, reg, index, size1);              \
+    gen_helper_vfext(a, tcg_env, reg, index, size1);              \
                                                                   \
                                                                   \
     gen_set_label(did_first_reg);                                 \
@@ -12552,11 +12548,11 @@ int arc_gen_VF##TYPE##REP(DisasCtxt *ctx, TCGv a, TCGv b) \
     int ret = DISAS_NEXT;                                 \
                                                           \
     TCGv size = tcg_constant_tl(SIZE);                       \
-    gen_helper_vfrep(a, cpu_env, b, size);                \
+    gen_helper_vfrep(a, tcg_env, b, size);                \
                                                           \
     if (vfp_width > 64) {                                 \
         TCGv na = nextFPURegWithNull(ctx, a);             \
-        gen_helper_vfrep(na, cpu_env, b, size);           \
+        gen_helper_vfrep(na, tcg_env, b, size);           \
     }                                                     \
                                                           \
                                                           \
@@ -12619,12 +12615,12 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b) \
 {                                                  \
     int ret = DISAS_NEXT;                          \
                                                    \
-    gen_helper_##HELPERFN(a, cpu_env, b);          \
+    gen_helper_##HELPERFN(a, tcg_env, b);          \
                                                    \
     if (vfp_width > 64) {                          \
         TCGv na = nextFPURegWithNull(ctx, a);      \
         TCGv nb = nextFPUReg(ctx, b);              \
-        gen_helper_##HELPERFN(na, cpu_env, nb);    \
+        gen_helper_##HELPERFN(na, tcg_env, nb);    \
     }                                              \
     return ret;                                    \
 }
@@ -12659,13 +12655,13 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c) \
 {                                                          \
     int ret = DISAS_NEXT;                                  \
                                                            \
-    gen_helper_##HELPERFN(a, cpu_env, b, c);               \
+    gen_helper_##HELPERFN(a, tcg_env, b, c);               \
                                                            \
     if (vfp_width > 64) {                                  \
         TCGv na = nextFPURegWithNull(ctx, a);              \
         TCGv nb = nextFPUReg(ctx, b);                      \
         TCGv nc = nextFPUReg(ctx, c);                      \
-        gen_helper_##HELPERFN(na, cpu_env, nb, nc);        \
+        gen_helper_##HELPERFN(na, tcg_env, nb, nc);        \
     }                                                      \
     return ret;                                            \
 }
@@ -12719,12 +12715,12 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c) \
 {                                                          \
     int ret = DISAS_NEXT;                                  \
                                                            \
-    gen_helper_##HELPERFN(a, cpu_env, b, c);               \
+    gen_helper_##HELPERFN(a, tcg_env, b, c);               \
                                                            \
     if (vfp_width > 64) {                                  \
         TCGv na = nextFPURegWithNull(ctx, a);              \
         TCGv nb = nextFPUReg(ctx, b);                      \
-        gen_helper_##HELPERFN(na, cpu_env, nb, c);         \
+        gen_helper_##HELPERFN(na, tcg_env, nb, c);         \
     }                                                      \
     return ret;                                            \
 }
@@ -12772,14 +12768,14 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c, TCGv d) \
 {                                                                  \
     int ret = DISAS_NEXT;                                          \
                                                                    \
-    gen_helper_##HELPERFN(a, cpu_env, b, c, d);                    \
+    gen_helper_##HELPERFN(a, tcg_env, b, c, d);                    \
                                                                    \
     if (vfp_width > 64) {                                          \
         TCGv na = nextFPURegWithNull(ctx, a);                      \
         TCGv nb = nextFPUReg(ctx, b);                              \
         TCGv nc = nextFPUReg(ctx, c);                              \
         TCGv nd = nextFPUReg(ctx, d);                              \
-        gen_helper_##HELPERFN(na, cpu_env, nb, nc, nd);            \
+        gen_helper_##HELPERFN(na, tcg_env, nb, nc, nd);            \
     }                                                              \
     return ret;                                                    \
 }
@@ -12826,13 +12822,13 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c, TCGv d) \
 {                                                                  \
     int ret = DISAS_NEXT;                                          \
                                                                    \
-    gen_helper_##HELPERFN(a, cpu_env, b, c, d);                    \
+    gen_helper_##HELPERFN(a, tcg_env, b, c, d);                    \
                                                                    \
     if (vfp_width > 64) {                                          \
         TCGv na = nextFPURegWithNull(ctx, a);                      \
         TCGv nb = nextFPUReg(ctx, b);                              \
         TCGv nc = nextFPUReg(ctx, c);                              \
-        gen_helper_##HELPERFN(na, cpu_env, nb, nc, d);             \
+        gen_helper_##HELPERFN(na, tcg_env, nb, nc, d);             \
     }                                                              \
     return ret;                                                    \
 }
@@ -12887,12 +12883,12 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b)                             \
         TCGv tmp = tcg_temp_new();                                             \
         TCGv na = nextFPURegWithNull(ctx, a);                                  \
         TCGv nb = nextFPUReg(ctx, b);                                          \
-        gen_helper_vector_shuffle(tmp,  cpu_env, type, zero,                   \
+        gen_helper_vector_shuffle(tmp,  tcg_env, type, zero,                   \
                                   nb, b, zero, zero);                          \
-        gen_helper_vector_shuffle(na, cpu_env, type, one,  nb, b, zero, zero); \
+        gen_helper_vector_shuffle(na, tcg_env, type, one,  nb, b, zero, zero); \
         tcg_gen_mov_tl(a, tmp);                                                \
     } else {                                                                   \
-        gen_helper_vector_shuffle(a,  cpu_env, type, zero,                     \
+        gen_helper_vector_shuffle(a,  tcg_env, type, zero,                     \
                                   zero, b, zero, zero);                        \
     }                                                                          \
     return ret;                                                                \
@@ -12944,11 +12940,11 @@ int arc_gen_##NAME(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)                    \
         TCGv na = nextFPURegWithNull(ctx, a);                                 \
         TCGv nb = nextFPUReg(ctx, b);                                         \
         TCGv nc = nextFPUReg(ctx, c);                                         \
-        gen_helper_vector_shuffle(tmp,  cpu_env, type, zero, nb, b, nc, c);   \
-        gen_helper_vector_shuffle(na, cpu_env, type, one,  nb, b, nc, c);     \
+        gen_helper_vector_shuffle(tmp,  tcg_env, type, zero, nb, b, nc, c);   \
+        gen_helper_vector_shuffle(na, tcg_env, type, one,  nb, b, nc, c);     \
         tcg_gen_mov_tl(a, tmp);                                               \
     } else {                                                                  \
-        gen_helper_vector_shuffle(a,  cpu_env, type, zero, zero, b, zero, c); \
+        gen_helper_vector_shuffle(a,  tcg_env, type, zero, zero, b, zero, c); \
     }                                                                         \
     return ret;                                                               \
 }

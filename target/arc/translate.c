@@ -70,12 +70,7 @@ TCGv cpu_exclusive_val_hi;
 void gen_goto_tb(const DisasContext *ctx, TCGv dest)
 {
     update_pcs(dest);
-    /* TODO: Is this really needed!?! */
-    if (ctx->base.singlestep_enabled) {
-        gen_helper_debug(tcg_env);
-    } else {
-        tcg_gen_exit_tb(NULL, 0);
-    }
+    tcg_gen_exit_tb(NULL, 0);
 }
 
 void gen_gotoi_tb(DisasContext *ctx, int slot, target_ulong dest)
@@ -86,10 +81,6 @@ void gen_gotoi_tb(DisasContext *ctx, int slot, target_ulong dest)
         tcg_gen_exit_tb(ctx->base.tb, slot);
     } else {
         updatei_pcs(dest);
-        /* TODO: Is this really needed!?! */
-        if (ctx->base.singlestep_enabled) {
-            gen_helper_debug(tcg_env);
-        }
         /* note: cris uses tcg_gen_lookup_and_goto_ptr() */
         tcg_gen_exit_tb(NULL, 0);
     }
@@ -209,13 +200,8 @@ static void arc_tr_insn_start(DisasContextBase *dcbase, CPUState *cpu)
     DisasContext *dc = container_of(dcbase, DisasContext, base);
 
 
-    tcg_gen_insn_start(dc->base.pc_next);
+    tcg_gen_insn_start(dc->base.pc_next, 0, 0);
     dc->cpc = dc->base.pc_next;
-
-    if (dc->base.num_insns == dc->base.max_insns &&
-        (dc->base.tb->cflags & CF_LAST_IO)) {
-        gen_io_start();
-    }
 }
 
 static int arc_gen_INVALID(const DisasContext *ctx)
@@ -239,7 +225,7 @@ static bool read_and_decode_context(DisasContext *ctx,
     ARCCPU *cpu = env_archcpu(ctx->env);
 
     /* Read the first 16 bits, figure it out what kind of instruction it is. */
-    buffer[0] = cpu_lduw_code(ctx->env, ctx->cpc);
+    buffer[0] = translator_lduw(ctx->env, &ctx->base, ctx->cpc);
     length = arc_insn_length(buffer[0], cpu->family);
 
     switch (length) {
@@ -249,7 +235,7 @@ static bool read_and_decode_context(DisasContext *ctx,
         break;
     case 4:
         /* 32-bit instructions. */
-        buffer[1] = cpu_lduw_code(ctx->env, ctx->cpc + 2);
+        buffer[1] = translator_lduw(ctx->env, &ctx->base, ctx->cpc + 2);
         uint32_t buf = (buffer[0] << 16) | buffer[1];
         insn = buf;
         break;
@@ -276,18 +262,18 @@ static bool read_and_decode_context(DisasContext *ctx,
 #if defined(TARGET_ARC32)
     if (ctx->insn.limm_p) {
         ctx->insn.limm = ARRANGE_ENDIAN(true,
-                                        cpu_ldl_code(ctx->env,
+                                        translator_ldl(ctx->env, &ctx->base,
                                         ctx->cpc + length));
         length += 4;
 #elif defined(TARGET_ARC64)
     if (ctx->insn.unsigned_limm_p) {
         ctx->insn.limm = ARRANGE_ENDIAN(true,
-                                        cpu_ldl_code(ctx->env,
+                                        translator_ldl(ctx->env, &ctx->base,
                                         ctx->cpc + length));
         length += 4;
     } else if (ctx->insn.signed_limm_p) {
         ctx->insn.limm = ARRANGE_ENDIAN(true,
-                                        cpu_ldl_code (ctx->env,
+                                        translator_ldl(ctx->env, &ctx->base,
                                         ctx->cpc + length));
         if (ctx->insn.limm & 0x80000000)
           ctx->insn.limm += 0xffffffff00000000;
@@ -494,11 +480,7 @@ void arc_gen_excp(const DisasCtxt *ctx,
 /* Wrapper around tcg_gen_exit_tb that handles single stepping */
 static void exit_tb(const DisasContext *ctx)
 {
-    if (ctx->base.singlestep_enabled) {
-        gen_helper_debug(tcg_env);
-    } else {
-        tcg_gen_exit_tb(NULL, 0);
-    }
+    tcg_gen_exit_tb(NULL, 0);
 }
 
 /*
@@ -746,9 +728,6 @@ arc_gen_SR(DisasCtxt *ctx, TCGv src2, TCGv src1)
 {
     int ret = DISAS_NEXT;
 
-    if (tb_cflags(ctx->base.tb) & CF_USE_ICOUNT) {
-	    gen_io_start();
-    }
 
 #if defined(TARGET_ARC32)
     writeAuxReg(src2, src1);
@@ -764,9 +743,6 @@ arc_gen_SRL(DisasCtxt *ctx, TCGv src2, TCGv src1)
 {
     int ret = DISAS_NORETURN;
 
-    if (tb_cflags(ctx->base.tb) & CF_USE_ICOUNT) {
-	    gen_io_start();
-    }
 
     writeAuxReg(src2, src1);
     return ret;
@@ -1177,9 +1153,6 @@ arc_gen_TRAP(DisasCtxt *ctx, TCGv a)
 int
 arc_gen_RTIE(DisasCtxt *ctx)
 {
-    if (tb_cflags(ctx->base.tb) & CF_USE_ICOUNT) {
-	    gen_io_start();
-    }
 
     tcg_gen_movi_tl(cpu_pc, ctx->cpc);
     gen_helper_rtie(tcg_env);
@@ -1513,8 +1486,6 @@ static void arc_tr_translate_insn(DisasContextBase *dcbase, CPUState *cpu)
 
     /* TODO (issue #62): these must be removed. */
 
-    /* verify if there is any TCG temporaries leakge */
-    translator_loop_temp_check(dcbase);
 }
 
 static void arc_tr_tb_stop(DisasContextBase *dcbase, CPUState *cpu)
@@ -1533,18 +1504,17 @@ static void arc_tr_tb_stop(DisasContextBase *dcbase, CPUState *cpu)
          g_assert_not_reached();
     }
 
-    if (dc->base.num_insns == dc->base.max_insns &&
-        (dc->base.tb->cflags & CF_LAST_IO)) {
-        dc->base.is_jmp = DISAS_NORETURN;
-    }
+
 }
 
-static void arc_tr_disas_log(const DisasContextBase *dcbase, CPUState *cpu)
+static bool arc_tr_disas_log(const DisasContextBase *dcbase,
+                              CPUState *cpu, FILE *f)
 {
     DisasContext *dc = container_of(dcbase, DisasContext, base);
 
     qemu_log("IN: %s\n", lookup_symbol(dc->base.pc_first));
-    log_target_disas(cpu, dc->base.pc_first, dc->base.tb->size);
+    target_disas(f, cpu, dcbase);
+    return true;
 }
 
 
@@ -1560,11 +1530,12 @@ static const TranslatorOps arc_translator_ops = {
 /* generate intermediate code for basic block 'tb'. */
 void gen_intermediate_code(CPUState *cpu,
                            TranslationBlock *tb,
-                           int max_insns)
+                           int *max_insns,
+                           vaddr pc, void *host_pc)
 {
     DisasContext dc;
-    const TranslatorOps *ops = &arc_translator_ops;
-    translator_loop(ops, &dc.base, cpu, tb, max_insns);
+    translator_loop(cpu, tb, max_insns, pc, host_pc,
+                    &arc_translator_ops, &dc.base, TCG_TYPE_VA);
 }
 
 void restore_state_to_opc(CPUARCState *env,
