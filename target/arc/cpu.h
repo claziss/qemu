@@ -405,11 +405,13 @@ static inline bool is_user_mode(const CPUARCState *env)
 #include "exec/target_page.h"
 #include "exec/cputlb.h"
 
+#ifndef cpu_mmu_index
 static inline int cpu_mmu_index(CPUState *cs, bool ifetch)
 {
     CPUARCState *env = cpu_env(cs);
     return GET_STATUS_BIT(env->stat, Uf) != 0 ? 1 : 0;
 }
+#endif
 
 static inline void cpu_get_tb_cpu_state(CPUARCState *env, target_ulong *pc,
                                         target_ulong *cs_base,

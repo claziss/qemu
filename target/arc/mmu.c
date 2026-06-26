@@ -604,7 +604,7 @@ static void G_NORETURN raise_mem_exception(
 {
     CPUARCState *env = &(ARC_CPU(cs)->env);
     if (excp->number != EXCP_TLB_MISS_I) {
-        cpu_restore_state(cs, host_pc, true);
+        cpu_restore_state(cs, host_pc);
     }
 
     env->efa = addr;

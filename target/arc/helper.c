@@ -25,6 +25,7 @@
 #include "hw/core/sysbus.h"
 #include "qemu/qemu-print.h"
 #include "exec/translation-block.h"
+#include "accel/tcg/cpu-loop.h"
 #include "accel/tcg/cpu-ldst.h"
 #include "qemu/host-utils.h"
 #include "exec/helper-proto.h"
@@ -65,7 +66,7 @@ void arc_cpu_do_interrupt(CPUState *cs)
      * semihosting enabled.
      */
     if (cs->exception_index == EXCP_SWI
-        && semihosting_enabled()) {
+        && semihosting_enabled(false)) {
         qemu_log_mask(CPU_LOG_INT, "Entering semihosting\n");
         do_arc_semihosting(env);
         /* Return to the next instruction. */
@@ -290,8 +291,7 @@ void arc_cpu_list(void)
 {
     GSList *list;
 
-    list = object_class_get_list(TYPE_ARC_CPU, false);
-    list = g_slist_sort(list, arc_cpu_list_compare);
+    list = object_class_get_list_sorted(TYPE_ARC_CPU, false);
     qemu_printf("Available CPUs:\n");
     g_slist_foreach(list, arc_cpu_list_entry, NULL);
     g_slist_free(list);

@@ -108,7 +108,6 @@ gdb_v2_aux_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
 {
     CPUARCState *env = cpu_env(cpu);
     ARCCPU *arccpu = env_archcpu(env);
-    ARCCPU *cpu __attribute__((unused)) = arccpu;
     target_ulong regval = 0;
 
     switch (regnum) {
@@ -116,78 +115,78 @@ gdb_v2_aux_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
         regval = env->pc;
         break;
     case V2_AUX_LPS:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_lp_start, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_lp_start, arccpu->family));
         break;
     case V2_AUX_LPE:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_lp_end, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_lp_end, arccpu->family));
         break;
     case V2_AUX_STATUS:
         regval = pack_status32(&env->stat);
         break;
     case V2_AUX_TIMER_BUILD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_timer_build, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_timer_build, arccpu->family));
         break;
     case V2_AUX_IRQ_BUILD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_build, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_build, arccpu->family));
         break;
     case V2_AUX_MPY_BUILD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mpy_build, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mpy_build, arccpu->family));
         break;
     case V2_AUX_VECBASE_BUILD:
-        regval = cpu->vecbase_build;
+        regval = arccpu->vecbase_build;
         break;
     case V2_AUX_ISA_CONFIG:
-        regval = cpu->isa_config;
+        regval = arccpu->isa_config;
         break;
     case V2_AUX_TIMER_CNT0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_count0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_count0, arccpu->family));
         break;
     case V2_AUX_TIMER_CTRL0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_control0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_control0, arccpu->family));
         break;
     case V2_AUX_TIMER_LIM0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_limit0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_limit0, arccpu->family));
         break;
     case V2_AUX_TIMER_CNT1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_count1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_count1, arccpu->family));
         break;
     case V2_AUX_TIMER_CTRL1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_control1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_control1, arccpu->family));
         break;
     case V2_AUX_TIMER_LIM1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_limit1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_limit1, arccpu->family));
         break;
     /* MMUv4 */
     case V2_AUX_PID:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_pid, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_pid, arccpu->family));
         break;
     case V2_AUX_TLBPD0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbpd0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbpd0, arccpu->family));
         break;
     case V2_AUX_TLBPD1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbpd1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbpd1, arccpu->family));
         break;
     case V2_AUX_TLB_INDEX:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbindex, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbindex, arccpu->family));
         break;
     case V2_AUX_TLB_CMD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbcommand, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_tlbcommand, arccpu->family));
         break;
     /* MPU */
     case V2_AUX_MPU_BUILD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mpu_build, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mpu_build, arccpu->family));
         break;
     case V2_AUX_MPU_EN:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mpuen, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mpuen, arccpu->family));
         break;
     case V2_AUX_MPU_ECR:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mpuic, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mpuic, arccpu->family));
         break;
     case V2_AUX_MPU_BASE0 ... V2_AUX_MPU_BASE15: {
         const uint8_t index = regnum - V2_AUX_MPU_BASE0;
         if (arc_mpu_is_rgn_reg_available(env, index)) {
             regval =
-                helper_lr(env, REG_ADDR(AUX_ID_mpurdb0 + index, cpu->family));
+                helper_lr(env, REG_ADDR(AUX_ID_mpurdb0 + index, arccpu->family));
         } else {
             regval = 0;
         }
@@ -197,7 +196,7 @@ gdb_v2_aux_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
         const uint8_t index = regnum - V2_AUX_MPU_PERM0;
         if (arc_mpu_is_rgn_reg_available(env, index)) {
             regval =
-                helper_lr(env, REG_ADDR(AUX_ID_mpurdp0 + index, cpu->family));
+                helper_lr(env, REG_ADDR(AUX_ID_mpurdp0 + index, arccpu->family));
         } else {
             regval = 0;
         }
@@ -205,59 +204,59 @@ gdb_v2_aux_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
     }
     /* exceptions */
     case V2_AUX_ERSTATUS:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_erstatus, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_erstatus, arccpu->family));
         break;
     case V2_AUX_ERBTA:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_erbta, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_erbta, arccpu->family));
         break;
     case V2_AUX_ECR:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_ecr, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_ecr, arccpu->family));
         break;
     case V2_AUX_ERET:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_eret, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_eret, arccpu->family));
         break;
     case V2_AUX_EFA:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_efa, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_efa, arccpu->family));
         break;
     /* interrupt */
     case V2_AUX_ICAUSE:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_icause, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_icause, arccpu->family));
         break;
     case V2_AUX_IRQ_CTRL:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_ctrl, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_ctrl, arccpu->family));
         break;
     case V2_AUX_IRQ_ACT:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_act, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_act, arccpu->family));
         break;
     case V2_AUX_IRQ_PRIO_PEND:
         regval = env->irq_priority_pending;
         break;
     case V2_AUX_IRQ_HINT:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_hint, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_hint, arccpu->family));
         break;
     case V2_AUX_IRQ_SELECT:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_select, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_select, arccpu->family));
         break;
     case V2_AUX_IRQ_ENABLE:
         regval = env->irq_bank[env->irq_select & 0xff].enable;
         break;
     case V2_AUX_IRQ_TRIGGER:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_trigger, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_trigger, arccpu->family));
         break;
     case V2_AUX_IRQ_STATUS:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_status, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_status, arccpu->family));
         break;
     case V2_AUX_IRQ_PULSE:
         regval = 0; /* write only for clearing the pulse triggered interrupt */
         break;
     case V2_AUX_IRQ_PENDING:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_pending, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_pending, arccpu->family));
         break;
     case V2_AUX_IRQ_PRIO:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_priority, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_priority, arccpu->family));
         break;
     case V2_AUX_BTA:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_bta, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_bta, arccpu->family));
         break;
     default:
         assert(!"Unsupported auxiliary register is being read.");
@@ -271,7 +270,6 @@ gdb_v2_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
 {
     CPUARCState *env = cpu_env(cpu);
     ARCCPU *arccpu = env_archcpu(env);
-    ARCCPU *cpu __attribute__((unused)) = arccpu;
     target_ulong regval = ldl_p(mem_buf);
 
     switch (regnum) {
@@ -279,10 +277,10 @@ gdb_v2_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
         env->pc = regval;
         break;
     case V2_AUX_LPS:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_lp_start, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_lp_start, arccpu->family));
         break;
     case V2_AUX_LPE:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_lp_end, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_lp_end, arccpu->family));
         break;
     case V2_AUX_STATUS:
         unpack_status32(&env->stat, regval);
@@ -301,47 +299,47 @@ gdb_v2_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
         /* builds/configs/exceptions/irqs cannot be changed */
         break;
     case V2_AUX_TIMER_CNT0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_count0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_count0, arccpu->family));
         break;
     case V2_AUX_TIMER_CTRL0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_control0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_control0, arccpu->family));
         break;
     case V2_AUX_TIMER_LIM0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_limit0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_limit0, arccpu->family));
         break;
     case V2_AUX_TIMER_CNT1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_count1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_count1, arccpu->family));
         break;
     case V2_AUX_TIMER_CTRL1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_control1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_control1, arccpu->family));
         break;
     case V2_AUX_TIMER_LIM1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_limit1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_limit1, arccpu->family));
         break;
     /* MMUv4 */
     case V2_AUX_PID:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_pid, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_pid, arccpu->family));
         break;
     case V2_AUX_TLBPD0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbpd0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbpd0, arccpu->family));
         break;
     case V2_AUX_TLBPD1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbpd1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbpd1, arccpu->family));
         break;
     case V2_AUX_TLB_INDEX:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbindex, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbindex, arccpu->family));
         break;
     case V2_AUX_TLB_CMD:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbcommand, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_tlbcommand, arccpu->family));
         break;
     /* MPU */
     case V2_AUX_MPU_EN:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_mpuen, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_mpuen, arccpu->family));
         break;
     case V2_AUX_MPU_BASE0 ... V2_AUX_MPU_BASE15: {
         const uint8_t index = regnum - V2_AUX_MPU_BASE0;
         if (arc_mpu_is_rgn_reg_available(env, index)) {
-            helper_sr(env, regval, REG_ADDR(AUX_ID_mpurdb0 + index, cpu->family));
+            helper_sr(env, regval, REG_ADDR(AUX_ID_mpurdb0 + index, arccpu->family));
         } else {
             return 0;
         }
@@ -350,7 +348,7 @@ gdb_v2_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
     case V2_AUX_MPU_PERM0 ... V2_AUX_MPU_PERM15: {
         const uint8_t index = regnum - V2_AUX_MPU_PERM0;
         if (arc_mpu_is_rgn_reg_available(env, index)) {
-            helper_sr(env, regval, REG_ADDR(AUX_ID_mpurdp0 + index, cpu->family));
+            helper_sr(env, regval, REG_ADDR(AUX_ID_mpurdp0 + index, arccpu->family));
         } else {
             return 0;
         }
@@ -358,47 +356,47 @@ gdb_v2_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
     }
     /* exceptions */
     case V2_AUX_ERSTATUS:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_erstatus, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_erstatus, arccpu->family));
         break;
     case V2_AUX_ERBTA:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_erbta, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_erbta, arccpu->family));
         break;
     case V2_AUX_ECR:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_ecr, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_ecr, arccpu->family));
         break;
     case V2_AUX_ERET:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_eret, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_eret, arccpu->family));
         break;
     case V2_AUX_EFA:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_efa, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_efa, arccpu->family));
         break;
     /* interrupt */
     case V2_AUX_IRQ_CTRL:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_ctrl, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_ctrl, arccpu->family));
         break;
     case V2_AUX_IRQ_ACT:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_act, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_act, arccpu->family));
         break;
     case V2_AUX_IRQ_HINT:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_hint, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_hint, arccpu->family));
         break;
     case V2_AUX_IRQ_SELECT:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_select, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_select, arccpu->family));
         break;
     case V2_AUX_IRQ_ENABLE:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_enable, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_enable, arccpu->family));
         break;
     case V2_AUX_IRQ_TRIGGER:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_trigger, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_trigger, arccpu->family));
         break;
     case V2_AUX_IRQ_PULSE:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_pulse_cancel, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_pulse_cancel, arccpu->family));
         break;
     case V2_AUX_IRQ_PRIO:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_priority, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_priority, arccpu->family));
         break;
     case V2_AUX_BTA:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_bta, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_bta, arccpu->family));
         break;
     default:
         assert(!"Unsupported auxiliary register is being written.");
@@ -460,7 +458,6 @@ gdb_v3_aux_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
 {
     CPUARCState *env = cpu_env(cpu);
     ARCCPU *arccpu = env_archcpu(env);
-    ARCCPU *cpu __attribute__((unused)) = arccpu;
     target_ulong regval = 0;
 
     switch (regnum) {
@@ -471,97 +468,97 @@ gdb_v3_aux_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
         regval = pack_status32(&env->stat);
         break;
     case V3_AUX_TIMER_BUILD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_timer_build, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_timer_build, arccpu->family));
         break;
     case V3_AUX_IRQ_BUILD:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_build, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_build, arccpu->family));
         break;
     case V3_AUX_VECBASE_BUILD:
-        regval = cpu->vecbase_build;
+        regval = arccpu->vecbase_build;
         break;
     case V3_AUX_ISA_CONFIG:
-        regval = cpu->isa_config;
+        regval = arccpu->isa_config;
         break;
     case V3_AUX_TIMER_CNT0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_count0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_count0, arccpu->family));
         break;
     case V3_AUX_TIMER_CTRL0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_control0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_control0, arccpu->family));
         break;
     case V3_AUX_TIMER_LIM0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_limit0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_limit0, arccpu->family));
         break;
     case V3_AUX_TIMER_CNT1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_count1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_count1, arccpu->family));
         break;
     case V3_AUX_TIMER_CTRL1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_control1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_control1, arccpu->family));
         break;
     case V3_AUX_TIMER_LIM1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_limit1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_limit1, arccpu->family));
         break;
     /* exceptions */
     case V3_AUX_ERSTATUS:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_erstatus, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_erstatus, arccpu->family));
         break;
     case V3_AUX_ERBTA:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_erbta, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_erbta, arccpu->family));
         break;
     case V3_AUX_ECR:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_ecr, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_ecr, arccpu->family));
         break;
     case V3_AUX_ERET:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_eret, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_eret, arccpu->family));
         break;
     case V3_AUX_EFA:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_efa, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_efa, arccpu->family));
         break;
     /* interrupt */
     case V3_AUX_ICAUSE:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_icause, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_icause, arccpu->family));
         break;
     case V3_AUX_IRQ_CTRL:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_ctrl, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_ctrl, arccpu->family));
         break;
     case V3_AUX_IRQ_ACT:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_act, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_act, arccpu->family));
         break;
     case V3_AUX_IRQ_PRIO_PEND:
         regval = env->irq_priority_pending;
         break;
     case V3_AUX_IRQ_HINT:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_hint, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_aux_irq_hint, arccpu->family));
         break;
     case V3_AUX_IRQ_SELECT:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_select, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_select, arccpu->family));
         break;
     case V3_AUX_IRQ_ENABLE:
         regval = env->irq_bank[env->irq_select & 0xff].enable;
         break;
     case V3_AUX_IRQ_TRIGGER:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_trigger, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_trigger, arccpu->family));
         break;
     case V3_AUX_IRQ_STATUS:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_status, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_status, arccpu->family));
         break;
     case V3_AUX_IRQ_PULSE:
         regval = 0; /* write only for clearing the pulse triggered interrupt */
         break;
     case V3_AUX_IRQ_PRIO:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_priority, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_irq_priority, arccpu->family));
         break;
     case V3_AUX_BTA:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_bta, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_bta, arccpu->family));
         break;
     /* MMUv6 */
     case V3_AUX_MMU_CTRL:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mmu_ctrl, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mmu_ctrl, arccpu->family));
         break;
     case V3_AUX_RTP0:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mmu_rtp0, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mmu_rtp0, arccpu->family));
         break;
     case V3_AUX_RTP1:
-        regval = helper_lr(env, REG_ADDR(AUX_ID_mmu_rtp1, cpu->family));
+        regval = helper_lr(env, REG_ADDR(AUX_ID_mmu_rtp1, arccpu->family));
         break;
     default:
         assert(!"Unsupported auxiliary register is being read.");
@@ -575,7 +572,6 @@ gdb_v3_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
 {
     CPUARCState *env = cpu_env(cpu);
     ARCCPU *arccpu = env_archcpu(env);
-    ARCCPU *cpu __attribute__((unused)) = arccpu;
     target_ulong regval = ARCV3_LOAD_MEM(mem_buf);
 
     switch (regnum) {
@@ -595,66 +591,66 @@ gdb_v3_aux_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
         /* builds/configs/exceptions/irqs cannot be changed */
         break;
     case V3_AUX_TIMER_CNT0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_count0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_count0, arccpu->family));
         break;
     case V3_AUX_TIMER_CTRL0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_control0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_control0, arccpu->family));
         break;
     case V3_AUX_TIMER_LIM0:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_limit0, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_limit0, arccpu->family));
         break;
     case V3_AUX_TIMER_CNT1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_count1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_count1, arccpu->family));
         break;
     case V3_AUX_TIMER_CTRL1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_control1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_control1, arccpu->family));
         break;
     case V3_AUX_TIMER_LIM1:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_limit1, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_limit1, arccpu->family));
         break;
     /* exceptions */
     case V3_AUX_ERSTATUS:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_erstatus, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_erstatus, arccpu->family));
         break;
     case V3_AUX_ERBTA:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_erbta, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_erbta, arccpu->family));
         break;
     case V3_AUX_ECR:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_ecr, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_ecr, arccpu->family));
         break;
     case V3_AUX_ERET:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_eret, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_eret, arccpu->family));
         break;
     case V3_AUX_EFA:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_efa, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_efa, arccpu->family));
         break;
     /* interrupt */
     case V3_AUX_IRQ_CTRL:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_ctrl, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_ctrl, arccpu->family));
         break;
     case V3_AUX_IRQ_ACT:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_act, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_act, arccpu->family));
         break;
     case V3_AUX_IRQ_HINT:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_hint, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_aux_irq_hint, arccpu->family));
         break;
     case V3_AUX_IRQ_SELECT:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_select, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_select, arccpu->family));
         break;
     case V3_AUX_IRQ_ENABLE:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_enable, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_enable, arccpu->family));
         break;
     case V3_AUX_IRQ_TRIGGER:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_trigger, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_trigger, arccpu->family));
         break;
     case V3_AUX_IRQ_PULSE:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_pulse_cancel, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_pulse_cancel, arccpu->family));
         break;
     case V3_AUX_IRQ_PRIO:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_priority, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_irq_priority, arccpu->family));
         break;
     case V3_AUX_BTA:
-        helper_sr(env, regval, REG_ADDR(AUX_ID_bta, cpu->family));
+        helper_sr(env, regval, REG_ADDR(AUX_ID_bta, arccpu->family));
         break;
     default:
         assert(!"Unsupported minimal auxiliary register is being written.");
@@ -671,7 +667,7 @@ gdb_v3_fpu_read(CPUState *cpu, GByteArray *mem_buf, int regnum)
     case 0 ... 31:
         return gdb_get_reg64(mem_buf, env->fpr[regnum]);
     case V3_FPU_BUILD: {
-        return gdb_get_reg32(mem_buf, cpu->fpu_build_config);
+        return gdb_get_reg32(mem_buf, arccpu->fpu_build_config);
     }
     case V3_FPU_CTRL:
         return gdb_get_reg32(mem_buf,
@@ -709,17 +705,17 @@ void arc_cpu_register_gdb_regs_for_features(ARCCPU *cpu)
 {
     CPUState *cs = CPU(cpu);
 
-    if (cpu->family & ARC_OPCODE_ARCV2) {
+    if (arccpu->family & ARC_OPCODE_ARCV2) {
         gdb_register_coprocessor(cs,
                                  gdb_v2_aux_read,
                                  gdb_v2_aux_write,
                                  gdb_find_static_feature(GDB_ARCV2_AUX_XML));
-    } else if (cpu->family & ARC_OPCODE_ARC32) {
+    } else if (arccpu->family & ARC_OPCODE_ARC32) {
         gdb_register_coprocessor(cs,
                                  gdb_v3_aux_read,
                                  gdb_v3_aux_write,
                                  gdb_find_static_feature(GDB_ARCV3_32_AUX_XML));
-    } else if (cpu->family & ARC_OPCODE_ARC64) {
+    } else if (arccpu->family & ARC_OPCODE_ARC64) {
         gdb_register_coprocessor(cs,
                                  gdb_v3_aux_read,
                                  gdb_v3_aux_write,

@@ -29,7 +29,7 @@
 #include "exec/translation-block.h"
 #include "disas/disas.h"
 #include "tcg/tcg-op.h"
-#include "exec/cpu_ldst.h"
+#include "accel/tcg/cpu-ldst.h"
 
 #include "exec/helper-proto.h"
 #include "exec/helper-gen.h"

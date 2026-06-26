@@ -25,6 +25,7 @@
 #include "mmu.h"
 #include "cpu.h"
 #include "qemu/log.h"
+#include "accel/tcg/getpc.h"
 
 #ifndef CONFIG_USER_ONLY
 /*

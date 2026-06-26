@@ -90,14 +90,14 @@ static void cpu_arc_timer_expire(CPUARCState *env, uint32_t timer)
     uint32_t overflow = env->timer[timer].T_Cntrl & TMR_IP;
     /* Set the IP bit. */
 
-    bool unlocked = !qemu_mutex_iothread_locked();
+    bool unlocked = !bql_locked();
     if (unlocked) {
-        qemu_mutex_lock_iothread();
+        bql_lock();
     }
     env->timer[timer].T_Cntrl |= TMR_IP;
     env->timer[timer].last_clk = get_ns(env);
     if (unlocked) {
-        qemu_mutex_unlock_iothread();
+        bql_unlock();
     }
 
     /* Raise an interrupt if enabled. */
