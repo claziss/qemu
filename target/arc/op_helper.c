@@ -24,6 +24,8 @@
 #include "system/runstate.h"
 #include "exec/helper-proto.h"
 #include "accel/tcg/cpu-ldst.h"
+#include "accel/tcg/cpu-loop.h"
+#include "exec/tb-flush.h"
 #include "system/ioport.h"
 #include "target/arc/regs.h"
 #include "mmu.h"
@@ -346,7 +348,7 @@ void helper_rtie(CPUARCState *env)
 
 void helper_flush(CPUARCState *env)
 {
-    tb_flush((CPUState *) env_cpu(env));
+    queue_tb_flush(env_cpu(env));
 }
 
 /*

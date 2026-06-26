@@ -404,7 +404,14 @@ static const struct SysemuCPUOps arc_sysemu_ops = {
 #ifdef CONFIG_TCG
 #include "accel/tcg/cpu-ops.h"
 
+static int arc_cpu_mmu_index_cb(CPUState *cs, bool ifetch)
+{
+    CPUARCState *env = cpu_env(cs);
+    return GET_STATUS_BIT(env->stat, Uf) != 0 ? 1 : 0;
+}
+
 static struct TCGCPUOps arc_tcg_ops = {
+    .mmu_index = arc_cpu_mmu_index_cb,
     .initialize = arc_translate_init,
     .synchronize_from_tb = arc_cpu_synchronize_from_tb,
 

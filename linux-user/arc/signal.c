@@ -195,7 +195,7 @@ void setup_rt_frame(int sig, struct target_sigaction *ka,
     stash_usr_regs(sf, env, set);
 
     if (ka->sa_flags & TARGET_SA_SIGINFO) {
-        tswap_siginfo(&sf->info, info);
+        host_to_target_siginfo(&sf->info, info);
         __put_user(0, &sf->uc.uc_flags);
         __put_user(0, &sf->uc.uc_link);
         target_save_altstack(&sf->uc.uc_stack, env);
@@ -222,11 +222,12 @@ void setup_rt_frame(int sig, struct target_sigaction *ka,
     SET_STATUS_BIT(env->stat, DEf, 0);
 
     /* libc must provide restorer for us. */
+#ifdef TARGET_SA_RESTORER
     if (!(ka->sa_flags & TARGET_SA_RESTORER)) {
         goto badfrm;
     }
-
     CPU_BLINK(env) = ka->sa_restorer;
+#endif
 
     unlock_user_struct(sf, sf_addr, 1);
     return;

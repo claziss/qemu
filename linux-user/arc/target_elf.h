@@ -15,7 +15,7 @@ static inline const char *cpu_get_model(uint32_t eflags)
 }
 
 /* gregset layout mirrors struct user_pt_regs from linux/arch/arc/include/uapi/asm/ptrace.h */
-typedef struct {
+typedef struct target_elf_gregset_t {
     struct {
         abi_ulong scratch[9];   /* r0-r12 */
         abi_ulong callee[14];   /* r13-r26 */

@@ -111,6 +111,14 @@
 #define TARGET_IOC_WRITE  1U
 #define TARGET_IOC_READ          2U
 
+#elif defined(TARGET_ARC32) || defined(TARGET_ARC64)
+
+#define TARGET_IOC_SIZEBITS     14
+
+#define TARGET_IOC_NONE   0U
+#define TARGET_IOC_WRITE  1U
+#define TARGET_IOC_READ   2U
+
 #else
 #error unsupported CPU
 #endif
@@ -1977,7 +1985,9 @@ struct target_stat64  {
 };
 
 #elif defined(TARGET_OR1K) \
-    || defined(TARGET_RISCV) || defined(TARGET_HEXAGON) || defined(TARGET_LOONGARCH)
+    || defined(TARGET_RISCV) || defined(TARGET_HEXAGON) \
+    || defined(TARGET_LOONGARCH) \
+    || defined(TARGET_ARC32) || defined(TARGET_ARC64)
 
 /* These are the asm-generic versions of the stat and stat64 structures */
 

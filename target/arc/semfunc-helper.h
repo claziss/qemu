@@ -117,10 +117,9 @@ void arc_gen_set_debug(const DisasCtxt *ctx, bool value);
 #define setNFlag32(ELEM)  tcg_gen_shri_tl(cpu_Nf, ELEM, 31)
 #endif
 #define setNFlagByNum(ELEM, N) { \
-    TCGv _tmp = tcg_temp_local_new(); \
+    TCGv _tmp = tcg_temp_new(); \
     tcg_gen_shri_tl(_tmp, ELEM, (N - 1)); \
     tcg_gen_andi_tl(cpu_Nf, _tmp, 1); \
-    tcg_temp_free(_tmp); \
 }
 
 #define setCFlag(ELEM)  tcg_gen_andi_tl(cpu_Cf, ELEM, 1)
@@ -131,10 +130,9 @@ void arc_gen_set_debug(const DisasCtxt *ctx, bool value);
 #define setZFlag(ELEM)  \
     tcg_gen_setcondi_tl(TCG_COND_EQ, cpu_Zf, ELEM, 0);
 #define setZFlagByNum(ELEM, N) { \
-    TCGv _tmp = tcg_temp_local_new(); \
+    TCGv _tmp = tcg_temp_new(); \
     tcg_gen_andi_tl(_tmp, cpu_Zf, (1 << N) - 1); \
     tcg_gen_setcondi_tl(TCG_COND_EQ, _tmp, ELEM, 0); \
-    tcg_temp_free(_tmp); \
 }
 
 #define nextInsnAddress(R)  tcg_gen_movi_tl(R, ctx->npc)
@@ -243,14 +241,13 @@ void arc_gen_get_bit(TCGv ret, TCGv a, TCGv pos);
     do {                                                          \
         tcg_gen_movi_tl(cpu_pc, ctx->cpc);                        \
         gen_helper_leave(cpu_env, U7);                            \
-        TCGv jump_to_blink = tcg_temp_local_new();                \
+        TCGv jump_to_blink = tcg_temp_new();                \
         TCGLabel *done = gen_new_label();                         \
         tcg_gen_shri_tl(jump_to_blink, U7, 6);                    \
         tcg_gen_brcondi_tl(TCG_COND_EQ, jump_to_blink, 0, done);  \
         gen_goto_tb(ctx, cpu_pc);                                 \
         ret = DISAS_NORETURN;                                     \
         gen_set_label(done);                                      \
-        tcg_temp_free(jump_to_blink);                             \
     } while (0)
 
 void arc_gen_mac(TCGv phi, TCGv b, TCGv c);
@@ -289,9 +286,6 @@ void arc_gen_extract_bits(TCGv ret, TCGv a, TCGv start, TCGv end);
     tcg_gen_trunc_tl_i32(lsrc2, SRC2); \
     OP(lr, lsrc1, lsrc2); \
     tcg_gen_ext_i32_tl(R, lr); \
-    tcg_temp_free_i32(lr); \
-    tcg_temp_free_i32(lsrc1); \
-    tcg_temp_free_i32(lsrc2);
 
 #define DO_IN_32BIT_UNSIGNED(OP, R, SRC1, SRC2) \
     TCGv_i32 lr = tcg_temp_new_i32(); \
@@ -301,9 +295,6 @@ void arc_gen_extract_bits(TCGv ret, TCGv a, TCGv start, TCGv end);
     tcg_gen_trunc_tl_i32(lsrc2, SRC2); \
     OP(lr, lsrc1, lsrc2); \
     tcg_gen_extu_i32_tl(R, lr); \
-    tcg_temp_free_i32(lr); \
-    tcg_temp_free_i32(lsrc1); \
-    tcg_temp_free_i32(lsrc2);
 
 
 #define divSigned32(R, SRC1, SRC2)   DO_IN_32BIT_SIGNED(   tcg_gen_div_i32, R, SRC1, SRC2)
@@ -370,9 +361,6 @@ void tcg_gen_shlfi_tl(TCGv a, int b, TCGv c);
     tcg_gen_add_i32(tA, tB, tC); \
     tcg_gen_extu_i32_i64(A, tA); \
     \
-    tcg_temp_free_i32(tA); \
-    tcg_temp_free_i32(tB); \
-    tcg_temp_free_i32(tC); \
   } else { \
     assert(0); \
   } \

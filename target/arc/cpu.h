@@ -353,6 +353,7 @@ struct ARCCPUConfig {
 struct ArchCPU {
     /*< private >*/
     CPUState parent_obj;
+    CPUARCState env;
 
     /*< public >*/
 
@@ -382,8 +383,6 @@ struct ArchCPU {
     uint32_t fpu_build_config;    /* FPU build register */
 
     uint8_t core_id;        /* Core id holder. */
-
-    CPUARCState env;
 };
 
 /* are we in user mode? */
@@ -402,13 +401,6 @@ static inline bool is_user_mode(const CPUARCState *env)
 #include "exec/target_page.h"
 #include "exec/cputlb.h"
 
-#ifndef cpu_mmu_index
-static inline int cpu_mmu_index(CPUState *cs, bool ifetch)
-{
-    CPUARCState *env = cpu_env(cs);
-    return GET_STATUS_BIT(env->stat, Uf) != 0 ? 1 : 0;
-}
-#endif
 
 static inline void cpu_get_tb_cpu_state(CPUARCState *env, target_ulong *pc,
                                         target_ulong *cs_base,
@@ -419,7 +411,7 @@ static inline void cpu_get_tb_cpu_state(CPUARCState *env, target_ulong *pc,
     *pflags = 0;
 
 #ifndef CONFIG_USER_ONLY
-    *pflags |= cpu_mmu_index(env_cpu(env), 0);
+    *pflags |= (GET_STATUS_BIT(env->stat, Uf) != 0 ? 1 : 0);
 #endif
 }
 
