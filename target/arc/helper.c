@@ -332,7 +332,7 @@ void helper_debug(CPUARCState *env)
 void G_NORETURN arc_raise_exception(CPUARCState *env, uintptr_t host_pc, int32_t excp_idx)
 {
     CPUState *cs = env_cpu(env);
-    cpu_restore_state(cs, host_pc, true);
+    cpu_restore_state(cs, host_pc);
     cs->exception_index = excp_idx;
     env->causecode = env->param = 0x0;
     env->eret  = env->pc;

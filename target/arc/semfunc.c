@@ -22,7 +22,6 @@
 #include "qemu/osdep.h"
 #include "translate.h"
 #include "target/arc/semfunc.h"
-#include "exec/gen-icount.h"
 #include "tcg/tcg-op-gvec.h"
 
 void
@@ -33,7 +32,6 @@ arc_gen_vec_add16_w0_i64(TCGv_i64 d, TCGv_i64 a, TCGv_i64 b)
     tcg_gen_vec_add16_i64(t1, a, b);
     tcg_gen_deposit_i64(d, d, t1, 0, 32);
 
-    tcg_temp_free_i64(t1);
 }
 
 void
@@ -50,8 +48,6 @@ arc_gen_cmpl2_i64(TCGv_i64 ret, TCGv_i64 arg1,
     tcg_gen_deposit_i64(t1, t1, t2, ofs, len);
     tcg_gen_mov_i64(ret, t1);
 
-    tcg_temp_free_i64(t2);
-	tcg_temp_free_i64(t1);
 }
 
 void
@@ -72,8 +68,6 @@ arc_gen_add_signed_overflow_i64(TCGv_i64 overflow, TCGv_i64 result,
 
     tcg_gen_shri_i64(overflow, t1, 63);
 
-    tcg_temp_free_i64(t1);
-    tcg_temp_free_i64(t2);
 }
 
 void
@@ -91,7 +85,6 @@ arc_gen_add_unsigned_overflow_i64(TCGv_i64 overflow, TCGv_i64 result,
 
     tcg_gen_shri_i64(overflow, t1, 63);
 
-    tcg_temp_free_i64(t1);
 }
 
 void
@@ -107,7 +100,6 @@ arc_gen_set_if_overflow(TCGv_i64 res, TCGv_i64 operand_1, TCGv_i64 operand_2,
      */
     tcg_gen_or_i64(overflow, new_overflow, overflow);
 
-    tcg_temp_free_i64(new_overflow);
 }
 
 void
@@ -169,7 +161,6 @@ arc_gen_mac_check_fflags(DisasCtxt *ctx, TCGv_i64 result, TCGv_i64 operand_1,
                 tcg_gen_shri_i64(N_flag, result, 63);
                 tcg_gen_extrl_i64_i32(getNFlag(), N_flag);
 
-                tcg_temp_free_i64(N_flag);
             }
 
             overflow = tcg_temp_new_i64();
@@ -179,7 +170,6 @@ arc_gen_mac_check_fflags(DisasCtxt *ctx, TCGv_i64 result, TCGv_i64 operand_1,
                                     detect_overflow_i64);
             tcg_gen_extrl_i64_i32(cpu_Vf, overflow);
 
-            tcg_temp_free_i64(overflow);
         #else
             if (set_n_flag) {
                 tcg_gen_shri_i64(getNFlag(), result, 63);
@@ -249,15 +239,7 @@ arc_gen_qmach_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
     tcg_gen_add_i64(acc, acc, b_h0);
 
 
-    tcg_temp_free_i64(b_h0);
-    tcg_temp_free_i64(b_h1);
-    tcg_temp_free_i64(b_h2);
-    tcg_temp_free_i64(b_h3);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
-    tcg_temp_free_i64(c_h2);
-    tcg_temp_free_i64(c_h3);
 }
 
 void
@@ -303,11 +285,7 @@ arc_gen_dmacwh_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
     tcg_gen_add_i64(acc, acc, b_w0);
 
 
-    tcg_temp_free_i64(b_w0);
-    tcg_temp_free_i64(b_w1);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
 }
 
 void
@@ -354,11 +332,7 @@ arc_gen_dmach_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
     tcg_gen_add_i64(acc, acc, b_h0);
     tcg_gen_andi_i64(a, a, 0x0ffffffff);
 
-    tcg_temp_free_i64(b_h0);
-    tcg_temp_free_i64(b_h1);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
 }
 
 /**
@@ -388,7 +362,6 @@ arc_gen_mpy_check_fflags(DisasCtxt *ctx, TCGv_i64 result, bool set_n_flag)
                 tcg_gen_shri_i64(N_flag, result, 63);
                 tcg_gen_extrl_i64_i32(getNFlag(), N_flag);
 
-                tcg_temp_free_i64(N_flag);
             }
         #else
             if (set_n_flag) {
@@ -436,11 +409,7 @@ arc_gen_dmpyh_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
 
     tcg_gen_andi_i64(a, acc, 0xffffffff);
 
-    tcg_temp_free_i64(b_h0);
-    tcg_temp_free_i64(b_h1);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
 }
 
 void
@@ -498,15 +467,7 @@ arc_gen_qmpyh_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
     tcg_gen_mov_i64(acc, a);
 
 
-    tcg_temp_free_i64(b_h0);
-    tcg_temp_free_i64(b_h1);
-    tcg_temp_free_i64(b_h2);
-    tcg_temp_free_i64(b_h3);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
-    tcg_temp_free_i64(c_h2);
-    tcg_temp_free_i64(c_h3);
 }
 
 void
@@ -549,11 +510,7 @@ arc_gen_dmpywh_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
 
     tcg_gen_mov_i64(acc, a);
 
-    tcg_temp_free_i64(b_w0);
-    tcg_temp_free_i64(b_w1);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
 
 }
 
@@ -595,11 +552,7 @@ arc_gen_vmpy2h_base_i64(DisasCtxt *ctx, TCGv_i64 a, TCGv_i64 b, TCGv_i64 c,
 
     tcg_gen_mov_i64(acc, a);
 
-    tcg_temp_free_i64(b_h0);
-    tcg_temp_free_i64(b_h1);
 
-    tcg_temp_free_i64(c_h0);
-    tcg_temp_free_i64(c_h1);
 }
 
 void
@@ -627,8 +580,8 @@ void
 arc_gen_except_no_wait_instructions(DisasCtxt *ctx)
 {
     TCGLabel *done = gen_new_label();
-    TCGv in_kernel_mode = tcg_temp_local_new();
-    TCGv usermode_sleep_enabled = tcg_temp_local_new();
+    TCGv in_kernel_mode = tcg_temp_new();
+    TCGv usermode_sleep_enabled = tcg_temp_new();
 
     inKernelMode(in_kernel_mode);
     getUsermodeSleep(usermode_sleep_enabled);
@@ -641,8 +594,6 @@ arc_gen_except_no_wait_instructions(DisasCtxt *ctx)
 
     gen_set_label(done);
 
-    tcg_temp_free(usermode_sleep_enabled);
-    tcg_temp_free(in_kernel_mode);
 }
 
 /*
@@ -654,7 +605,7 @@ arc_gen_VPACK2HL(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
   TCGv b_h0 = tcg_temp_new();
   TCGv c_h0 = tcg_temp_new();
 
-  TCGv cc_temp = tcg_temp_local_new();
+  TCGv cc_temp = tcg_temp_new();
   TCGLabel *cc_done = gen_new_label();
 
   /* Conditional execution */
@@ -671,10 +622,7 @@ arc_gen_VPACK2HL(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 
   /* Conditional execution end. */
   gen_set_label(cc_done);
-  tcg_temp_free(cc_temp);
 
-  tcg_temp_free(b_h0);
-  tcg_temp_free(c_h0);
 
   return DISAS_NEXT;
 }
@@ -688,7 +636,7 @@ arc_gen_VPACK2HM(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
   TCGv b_h1 = tcg_temp_new();
   TCGv c_h1 = tcg_temp_new();
 
-  TCGv cc_temp = tcg_temp_local_new();
+  TCGv cc_temp = tcg_temp_new();
   TCGLabel *cc_done = gen_new_label();
 
   /* Conditional execution */
@@ -705,10 +653,7 @@ arc_gen_VPACK2HM(DisasCtxt *ctx, TCGv a, TCGv b, TCGv c)
 
   /* Conditional execution end. */
   gen_set_label(cc_done);
-  tcg_temp_free(cc_temp);
 
-  tcg_temp_free(b_h1);
-  tcg_temp_free(c_h1);
 
   return DISAS_NEXT;
 }

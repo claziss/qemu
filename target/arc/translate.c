@@ -61,7 +61,6 @@ TCGv cpu_exclusive_val_hi;
 
 /* Macros */
 
-#include "exec/gen-icount.h"
 #define REG(x)  (cpu_r[x])
 
 /* macro used to fix middle-endianess. */

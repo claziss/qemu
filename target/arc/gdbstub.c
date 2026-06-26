@@ -703,6 +703,7 @@ gdb_v3_fpu_write(CPUState *cpu, uint8_t *mem_buf, int regnum)
 
 void arc_cpu_register_gdb_regs_for_features(ARCCPU *cpu)
 {
+    ARCCPU *arccpu = cpu;
     CPUState *cs = CPU(cpu);
 
     if (arccpu->family & ARC_OPCODE_ARCV2) {

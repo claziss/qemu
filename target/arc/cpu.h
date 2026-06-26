@@ -181,14 +181,12 @@ FIELD(STATUS32, Zf,  11, 1)
     tcg_gen_andi_tl(temp, temp, R_STATUS32_ ## FIELD ## _MASK); \
     tcg_gen_andi_tl(STAT_REG, STAT_REG, ~R_STATUS32_ ## FIELD ## _MASK); \
     tcg_gen_or_tl(STAT_REG, STAT_REG, temp); \
-    tcg_temp_free(temp); \
 }
 #define TCG_SET_STATUS_FIELD_IVALUE(STAT_REG, FIELD, IVALUE) { \
-    TCGv temp = tcg_const_tl((IVALUE << R_STATUS32_ ## FIELD ## _SHIFT) \
+    TCGv temp = tcg_constant_tl((IVALUE << R_STATUS32_ ## FIELD ## _SHIFT) \
                              & R_STATUS32_ ## FIELD ## _MASK); \
     tcg_gen_andi_tl(STAT_REG, STAT_REG, ~R_STATUS32_ ## FIELD ## _MASK); \
     tcg_gen_or_tl(STAT_REG, STAT_REG, temp); \
-    tcg_temp_free(temp); \
 }
 #define TCG_GET_STATUS_FIELD_MASKED(RET, STAT_REG, FIELD) { \
     tcg_gen_andi_tl(RET, STAT_REG, R_STATUS32_ ## FIELD ## _MASK); \
@@ -385,7 +383,6 @@ struct ArchCPU {
 
     uint8_t core_id;        /* Core id holder. */
 
-    CPUNegativeOffsetState neg;
     CPUARCState env;
 };
 

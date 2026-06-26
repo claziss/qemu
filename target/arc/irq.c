@@ -28,6 +28,7 @@
 #include "accel/tcg/cpu-ldst.h"
 #include "translate.h"
 #include "qemu/host-utils.h"
+#include "exec/cpu-interrupt.h"
 
 #define CACHE_ENTRY_SIZE (TARGET_LONG_BITS / 8)
 #if defined(TARGET_ARC32)
@@ -438,14 +439,14 @@ void aux_irq_set(const struct arc_aux_reg_detail *aux_reg_detail,
         break;
 
     case AUX_ID_aux_irq_hint:
-        qemu_mutex_lock_iothread();
+        bql_lock();
         if (val == 0) {
             qemu_irq_lower(env->irq[env->aux_irq_hint]);
         } else if (val >= NR_OF_EXCEPTIONS) {
             qemu_irq_raise(env->irq[val]);
             env->aux_irq_hint = val;
         }
-        qemu_mutex_unlock_iothread();
+        bql_unlock();
         break;
 
     case AUX_ID_irq_pulse_cancel:
@@ -510,8 +511,8 @@ bool arc_cpu_exec_interrupt(CPUState *cs, int interrupt_request)
         || GET_STATUS_BIT(env->stat, AEf)
         || GET_STATUS_BIT(env->stat, DEf)
         || (!(interrupt_request & CPU_INTERRUPT_HARD))) {
-        return false;
-    }
+          return false;
+      }
 
     /* Check if any interrupts are pending. */
     if (!env->irq_priority_pending
