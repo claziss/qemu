@@ -271,6 +271,44 @@ static void bswap_mips_abiflags(Mips_elf_abiflags_v0 *abiflags)
 }
 #endif
 
+#ifdef TARGET_ARC32
+
+#define ELF_START_MMAP 0x20000000
+#define ELF_ARCH  EM_ARC_COMPACT2
+
+#define elf_check_arch(x) (((x) == EM_ARC_COMPACT3_32) || ((x) == ELF_ARCH))
+
+#define ELF_CLASS ELFCLASS32
+
+static inline void init_thread(struct target_pt_regs *regs,
+                               struct image_info *infop)
+{
+    regs->sepc = infop->entry;
+    regs->sp = infop->start_stack;
+}
+
+#define ELF_EXEC_PAGESIZE 8192
+
+#endif /* TARGET_ARC32 */
+
+#ifdef TARGET_ARC64
+
+#define ELF_START_MMAP 0x20000000
+#define ELF_ARCH  EM_ARC_COMPACT3_64
+
+#define ELF_CLASS ELFCLASS64
+
+static inline void init_thread(struct target_pt_regs *regs,
+                               struct image_info *infop)
+{
+    regs->sepc = infop->entry;
+    regs->sp = infop->start_stack;
+}
+
+#define ELF_EXEC_PAGESIZE 4096
+
+#endif /* TARGET_ARC64 */
+
 #ifdef HAVE_ELF_CORE_DUMP
 static int elf_core_dump(int, const CPUArchState *);
 #endif /* HAVE_ELF_CORE_DUMP */

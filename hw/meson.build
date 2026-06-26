@@ -1,4 +1,5 @@
 # Enter target code first to reuse variables associated
+subdir('arc')
 subdir('alpha')
 subdir('arm')
 subdir('avr')

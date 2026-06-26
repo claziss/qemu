@@ -1,3 +1,4 @@
+source arc/Kconfig
 source alpha/Kconfig
 source arm/Kconfig
 source avr/Kconfig

@@ -1,3 +1,4 @@
+subdir('arc')
 subdir('alpha')
 subdir('arm')
 subdir('avr')
