@@ -7,9 +7,29 @@
 
 #ifndef ARC_TARGET_ELF_H
 #define ARC_TARGET_ELF_H
+
 static inline const char *cpu_get_model(uint32_t eflags)
 {
     /* TYPE_ARC_CPU_ANY */
     return "any";
 }
+
+/* gregset layout mirrors struct user_pt_regs from linux/arch/arc/include/uapi/asm/ptrace.h */
+typedef struct {
+    struct {
+        abi_ulong scratch[9];   /* r0-r12 */
+        abi_ulong callee[14];   /* r13-r26 */
+        abi_ulong blink;
+        abi_ulong lp_end;
+        abi_ulong lp_start;
+        abi_ulong lp_count;
+        abi_ulong status32;
+        abi_ulong ret;          /* pc */
+        abi_ulong ecr;
+        abi_ulong efa;
+        abi_ulong sp;
+        abi_ulong r26;
+    } scratch;
+} target_elf_gregset_t;
+
 #endif
