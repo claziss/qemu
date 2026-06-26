@@ -299,7 +299,7 @@ void arc_cpu_list(void)
 }
 
 int arc_cpu_memory_rw_debug(CPUState *cs, vaddr addr, uint8_t *buf,
-                            int len, bool is_write)
+                            size_t len, bool is_write)
 {
     return cpu_memory_rw_debug(cs, addr, buf, len, is_write);
 }
@@ -330,7 +330,7 @@ void helper_debug(CPUARCState *env)
  * else the cpu_restore_state() will not be helpful and we end up
  * with incorrect registers in env.
  */
-void QEMU_NORETURN arc_raise_exception(CPUARCState *env, uintptr_t host_pc, int32_t excp_idx)
+void G_NORETURN arc_raise_exception(CPUARCState *env, uintptr_t host_pc, int32_t excp_idx)
 {
     CPUState *cs = env_cpu(env);
     cpu_restore_state(cs, host_pc, true);

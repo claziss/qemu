@@ -21,6 +21,18 @@
 #include "qapi/error.h"
 #include "cpu.h"
 #include "exec/translation-block.h"
+#include "exec/cpu-interrupt.h"
+/* ARC bfd_mach constants from binutils bfd/bfd-in2.h */
+#include "disas/dis-asm.h"
+#ifndef bfd_mach_arc_arc600
+# define bfd_mach_arc_arc600   2
+# define bfd_mach_arc_arc700   3
+# define bfd_mach_arc_arcv2    5
+# define bfd_mach_arc_arcv2em  6
+# define bfd_mach_arc_arcv2hs  7
+# define bfd_mach_arcv3_64     0x10
+# define bfd_mach_arcv3_32     0x20
+#endif
 #include "migration/vmstate.h"
 #include "exec/log.h"
 #include "mmu-common.h"
@@ -70,7 +82,6 @@ static Property arc_cpu_properties[] = {
 
     DEFINE_PROP_STRING("mmuv6-version", ARCCPU, cfg.mmuv6_version),
 
-    DEFINE_PROP_END_OF_LIST(),
 };
 
 static void arc_cpu_set_pc(CPUState *cs, vaddr value)
@@ -173,7 +184,7 @@ static void arc_cpu_reset(DeviceState *dev)
 int print_insn_arc_v3(bfd_vma memaddr, struct disassemble_info *info);
 int print_insn_arc_v2(bfd_vma memaddr, struct disassemble_info *info);
 
-static void arc_cpu_disas_set_info(CPUState *cs, disassemble_info *info)
+static void arc_cpu_disas_set_info(const CPUState *cs, disassemble_info *info)
 {
     ARCCPU *cpu = ARC_CPU(cs);
 
@@ -363,10 +374,9 @@ static void arc_cpu_init(Object *obj)
     /* Initialize aux-regs. */
     arc_aux_regs_init();
 
-    cpu_set_cpustate_pointers(cpu);
 }
 
-static gchar *arc_gdb_arch_name(CPUState *cs)
+static const char *arc_gdb_arch_name(CPUState *cs)
 {
 #if defined(TARGET_ARC32)
     ARCCPU *cpu = ARC_CPU(cs);
@@ -386,13 +396,13 @@ static gchar *arc_gdb_arch_name(CPUState *cs)
 #include "hw/core/sysemu-cpu-ops.h"
 
 static const struct SysemuCPUOps arc_sysemu_ops = {
-    .get_phys_page_debug = arc_cpu_get_phys_page_debug,
+    .get_phys_addr_debug = arc_cpu_get_phys_page_debug,
     .legacy_vmsd = &vms_arc_cpu,
 };
 #endif
 
 #ifdef CONFIG_TCG
-#include "hw/core/tcg-cpu-ops.h"
+#include "accel/tcg/cpu-ops.h"
 
 static struct TCGCPUOps arc_tcg_ops = {
     .initialize = arc_translate_init,
@@ -409,7 +419,7 @@ static struct TCGCPUOps arc_tcg_ops = {
 };
 #endif /* CONFIG_TCG */
 
-static void arc_cpu_class_init(ObjectClass *oc, void *data)
+static void arc_cpu_class_init(ObjectClass *oc, const void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(oc);
     CPUClass *cc = CPU_CLASS(oc);
@@ -418,11 +428,10 @@ static void arc_cpu_class_init(ObjectClass *oc, void *data)
     device_class_set_parent_realize(dc, arc_cpu_realizefn,
                                     &arcc->parent_realize);
 
-    device_class_set_parent_reset(dc, arc_cpu_reset, &arcc->parent_reset);
+    device_class_set_legacy_reset(dc, arc_cpu_reset);
 
     cc->class_by_name = arc_cpu_class_by_name;
 
-    cc->has_work = arc_cpu_has_work;
     cc->dump_state = arc_cpu_dump_state;
     cc->set_pc = arc_cpu_set_pc;
     cc->disas_set_info = arc_cpu_disas_set_info;
@@ -437,7 +446,7 @@ static void arc_cpu_class_init(ObjectClass *oc, void *data)
     device_class_set_props(dc, arc_cpu_properties);
 }
 
-static void arc_v2_cpu_class_init(ObjectClass *oc, void *data)
+static void arc_v2_cpu_class_init(ObjectClass *oc, const void *data)
 {
     CPUClass *cc = CPU_CLASS(oc);
 
@@ -447,7 +456,7 @@ static void arc_v2_cpu_class_init(ObjectClass *oc, void *data)
     cc->gdb_write_register = gdb_v2_core_write;
 }
 
-static void arc_v3_cpu_class_init(ObjectClass *oc, void *data)
+static void arc_v3_cpu_class_init(ObjectClass *oc, const void *data)
 {
     CPUClass *cc = CPU_CLASS(oc);
 

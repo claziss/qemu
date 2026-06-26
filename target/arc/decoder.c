@@ -1045,7 +1045,7 @@ const struct arc_flag_operand arc_flag_operands[] = {
 
 #define FLAG_CLASS(NAME, CLASS, INSERT_FN, EXTRACT_FN, ...) { \
   .flag_class = CLASS, \
-  .extract = EXTRACT_FN, \
+  .extract = (long long int (*)(unsigned long long, bool *))((uintptr_t)(EXTRACT_FN)), \
   .flags = { __VA_ARGS__, F_NULL } \
 },
 const struct arc_flag_class arc_flag_classes[F_CLASS_SIZE] = {

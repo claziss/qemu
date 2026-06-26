@@ -23,6 +23,11 @@
 #include "qemu/osdep.h"
 #include "qemu/bswap.h"
 #include "cpu.h"
+#include "disas/dis-asm.h"
+#ifndef bfd_mach_arcv3_64
+# define bfd_mach_arcv3_64  0x10
+# define bfd_mach_arcv3_32  0x20
+#endif
 
 /*
  * Calculate the instruction length for an instruction starting with

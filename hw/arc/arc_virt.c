@@ -30,11 +30,10 @@
 static Property arc_virt_properties[] = {
     /* Default value kept at 0x8000_0000 for compatibility reasons */
     DEFINE_PROP_UINT64("ram-start", ARCVirtMachineState, ram_start, 0x80000000),
-    DEFINE_PROP_END_OF_LIST(),
 };
 
 /* Definition of parent ARC virtual machine */
-static void arc_virt_machine_class_init(ObjectClass *oc, void *data)
+static void arc_virt_machine_class_init(ObjectClass *oc, const void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(oc);
     MachineClass *mc = MACHINE_CLASS(oc);

@@ -597,7 +597,7 @@ arc_mmu_get_prot_for_index(uint32_t index, CPUARCState *env)
 }
 #endif
 
-static void QEMU_NORETURN raise_mem_exception(
+static void G_NORETURN raise_mem_exception(
         CPUState *cs, target_ulong addr, uintptr_t host_pc,
         struct mem_exception *excp)
 {

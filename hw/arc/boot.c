@@ -22,6 +22,7 @@
 #include "boot.h"
 #include "elf.h"
 #include "hw/core/loader.h"
+#include "system/physmem.h"
 #include "qemu/error-report.h"
 #include "qemu/units.h"
 
@@ -55,7 +56,7 @@ void arc_cpu_reset(void *opaque)
         cmdline_addr = info->ram_start +
             QEMU_ALIGN_DOWN(cmdline_offset, max_page_size);
 
-        cpu_physical_memory_write(cmdline_addr, info->kernel_cmdline,
+        physical_memory_write(cmdline_addr, info->kernel_cmdline,
                                   strlen(info->kernel_cmdline));
 
         /* We're passing "cmdline" */

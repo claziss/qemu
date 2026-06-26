@@ -449,11 +449,13 @@ void arc_cpu_list(void);
 int cpu_arc_exec(CPUState *cpu);
 int cpu_arc_signal_handler(int host_signum, void *pinfo, void *puc);
 int arc_cpu_memory_rw_debug(CPUState *cs, vaddr address, uint8_t *buf,
-                            int len, bool is_write);
+                            size_t len, bool is_write);
 void arc_cpu_do_interrupt(CPUState *cpu);
 
 void arc_cpu_dump_state(CPUState *cs, FILE *f, int flags);
 hwaddr arc_cpu_get_phys_page_debug(CPUState *cpu, vaddr addr);
+static inline hwaddr arc_cpu_get_phys_addr_debug(CPUState *cs, vaddr addr)
+{ return arc_cpu_get_phys_page_debug(cs, addr); }
 int gdb_v2_core_read(CPUState *cpu, GByteArray *buf, int reg);
 int gdb_v2_core_write(CPUState *cpu, uint8_t *buf, int reg);
 int gdb_v3_core_read(CPUState *cpu, GByteArray *buf, int reg);
@@ -461,7 +463,7 @@ int gdb_v3_core_write(CPUState *cpu, uint8_t *buf, int reg);
 void do_arc_semihosting(CPUARCState *env);
 void arc_sim_open_console(Chardev *chr);
 
-void QEMU_NORETURN arc_raise_exception(CPUARCState *env, uintptr_t host_pc, int32_t excp_idx);
+void G_NORETURN arc_raise_exception(CPUARCState *env, uintptr_t host_pc, int32_t excp_idx);
 
 void arc_mmu_init(CPUARCState *env);
 bool arc_cpu_tlb_fill(CPUState *cs, vaddr address, int size,
