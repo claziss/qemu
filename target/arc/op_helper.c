@@ -30,7 +30,6 @@
 #include "hw/arc/cpudevs.h"
 #include "qemu/main-loop.h"
 #include "irq.h"
-#include "sysemu/sysemu.h"
 #include "exec/translation-block.h"
 #include "target/arc/arconnect.h"
 #include "qemu/log.h"

@@ -430,7 +430,7 @@ void aux_timer_set(const struct arc_aux_reg_detail *aux_reg_detail,
     qemu_log_mask(LOG_UNIMP, "[TMRx] AUX[%s] <= 0x" TARGET_FMT_lx "\n",
                   aux_reg_detail->name, val);
 
-    qemu_mutex_lock_iothread();
+    bql_lock();
     switch (aux_reg_detail->id) {
     case AUX_ID_control0:
         if (env_archcpu(env)->timer_build & TB_T0) {
@@ -471,7 +471,7 @@ void aux_timer_set(const struct arc_aux_reg_detail *aux_reg_detail,
     default:
         break;
     }
-    qemu_mutex_unlock_iothread();
+    bql_unlock();
 }
 
 
