@@ -5,6 +5,8 @@
 #include "qapi/error.h"
 #include "exec/helper-proto.h"
 #include "semihosting/semihost.h"
+#include "system/memory.h"
+#include "system/address-spaces.h"
 
 enum {
     TARGET_SYS_exit = 1,
@@ -572,7 +574,7 @@ map_errno(int semihosting_errno)
 }
 
 typedef struct ArcSimConsole {
-    CharBackend be;
+    CharFrontend be;
     struct {
         char buffer[16];
         size_t offset;
@@ -736,12 +738,14 @@ void do_arc_semihosting(CPUARCState *env)
             uint32_t len_done = 0;
 
             while (len > 0) {
-                hwaddr paddr = cpu_get_phys_page_debug(cs, vaddr);
+                hwaddr paddr = arc_cpu_get_phys_page_debug(cs, vaddr);
                 uint32_t page_left =
                     TARGET_PAGE_SIZE - (vaddr & (TARGET_PAGE_SIZE - 1));
                 uint32_t io_sz = page_left < len ? page_left : len;
                 hwaddr sz = io_sz;
-                void *buf = cpu_physical_memory_map(paddr, &sz, !is_write);
+                void *buf = address_space_map(&address_space_memory,
+                                              paddr, &sz, !is_write,
+                                              MEMTXATTRS_UNSPECIFIED);
                 uint32_t io_done;
                 bool error = false;
 
@@ -786,7 +790,7 @@ void do_arc_semihosting(CPUARCState *env)
                         arc_semihosting_errno = errno;
                         io_done = 0;
                     }
-                    cpu_physical_memory_unmap(buf, sz, !is_write, io_done);
+                    address_space_unmap(&address_space_memory, buf, sz, !is_write, io_done);
                 } else {
                     error = true;
                     break;
@@ -852,21 +856,21 @@ void do_arc_semihosting(CPUARCState *env)
 
     case TARGET_SYS_gettimeofday:
     {
-        qemu_timeval tv;
+        struct timeval tv;
         struct timeval p;
-        uint32_t result = qemu_gettimeofday(&tv);
+        uint32_t result = gettimeofday(&tv, NULL);
         arc_semihosting_errno = errno;
         target_ulong base = regs[0];
         uint32_t sz = sizeof (struct timeval);
         hwaddr len = sz;
-        void *buf = cpu_physical_memory_map(base, &len, 1);
+        void *buf = address_space_map(&address_space_memory, base, &len, 1, MEMTXATTRS_UNSPECIFIED);
 
         p.tv_sec = tv.tv_sec;
         p.tv_usec = tv.tv_usec;
         if (buf)
         {
             memcpy(buf, &p, sizeof (struct timeval));
-            cpu_physical_memory_unmap(buf, len, 1, len);
+            address_space_unmap(&address_space_memory, buf, len, 1, len);
         }
         regs[0] = result;
         break;
@@ -902,7 +906,7 @@ void do_arc_semihosting(CPUARCState *env)
          * Map the physical memory to a buffer at the specified address
          */
         hwaddr len = sizeof(*arc_sbuf);
-        void *buf = cpu_physical_memory_map(regs[1], &len, 1);
+        void *buf = address_space_map(&address_space_memory, regs[1], &len, 1, MEMTXATTRS_UNSPECIFIED);
 
         /*
          * If the buffer mapping is successful,
@@ -911,7 +915,7 @@ void do_arc_semihosting(CPUARCState *env)
         if (buf)
         {
             memcpy(buf, arc_sbuf, sizeof(*arc_sbuf));
-            cpu_physical_memory_unmap(buf, len, 1, len);
+            address_space_unmap(&address_space_memory, buf, len, 1, len);
         }
 
         free(arc_sbuf);
@@ -966,7 +970,7 @@ void do_arc_semihosting(CPUARCState *env)
          * Map the physical memory to a buffer at the specified address
          */
         hwaddr len = sizeof(*arc_sbuf);
-        void *buf = cpu_physical_memory_map(regs[1], &len, 1);
+        void *buf = address_space_map(&address_space_memory, regs[1], &len, 1, MEMTXATTRS_UNSPECIFIED);
         /*
          * If the buffer mapping is successful,
          * copy the converted stat structure to the buffer
@@ -974,7 +978,7 @@ void do_arc_semihosting(CPUARCState *env)
         if (buf)
         {
             memcpy(buf, arc_sbuf, sizeof(*arc_sbuf));
-            cpu_physical_memory_unmap(buf, len, 1, len);
+            address_space_unmap(&address_space_memory, buf, len, 1, len);
         }
 
         free(arc_sbuf);
@@ -1039,11 +1043,11 @@ void do_arc_semihosting(CPUARCState *env)
 
             while (sz) {
                 hwaddr len = sz;
-                void *buf = cpu_physical_memory_map(base, &len, 1);
+                void *buf = address_space_map(&address_space_memory, base, &len, 1, MEMTXATTRS_UNSPECIFIED);
 
                 if (buf && len) {
                     memset(buf, regs[4], len);
-                    cpu_physical_memory_unmap(buf, len, 1, len);
+                    address_space_unmap(&address_space_memory, buf, len, 1, len);
                 } else {
                     len = 1;
                 }

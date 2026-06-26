@@ -23,6 +23,7 @@
 #include "mpu.h"
 #include "exec/translation-block.h"
 #include "mmu.h"
+#include "cpu.h"
 #include "qemu/log.h"
 
 #ifndef CONFIG_USER_ONLY

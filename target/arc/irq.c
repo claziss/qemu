@@ -25,7 +25,7 @@
 #include "cpu.h"
 #include "qemu/main-loop.h"
 #include "irq.h"
-#include "exec/cpu_ldst.h"
+#include "accel/tcg/cpu-ldst.h"
 #include "translate.h"
 #include "qemu/host-utils.h"
 

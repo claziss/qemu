@@ -24,6 +24,8 @@
 #include "hw/core/boards.h"
 #include "elf.h"
 #include "hw/char/serial.h"
+#include "system/system.h"
+#include "hw/char/serial-mm.h"
 #include "net/net.h"
 #include "hw/core/loader.h"
 #include "system/memory.h"
@@ -101,7 +103,7 @@ static void arc_sim_init(MachineState *machine)
                            1024);
     memory_region_add_subregion(get_system_memory(), 0xf0000000, system_io);
 
-    if (semihosting_enabled()) {
+    if (semihosting_enabled(false)) {
         if (serial_hd(0)) {
             arc_sim_open_console(serial_hd(0));
         }

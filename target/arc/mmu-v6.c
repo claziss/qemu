@@ -22,6 +22,7 @@
 #include "target/arc/regs.h"
 #include "cpu.h"
 #include "exec/translation-block.h"
+#include "accel/tcg/cpu-loop.h"
 #include "mmu-v6.h"
 #include "qemu/error-report.h"
 #include "qemu/log.h"
@@ -92,7 +93,7 @@ struct mmu_version_info *mmu_v6_version;
 
 #endif
 
-#define LOAD_DATA_IN(ADDR) (address_space_ldq(((CPUState *) cpu)->as, ADDR, MEMTXATTRS_UNSPECIFIED, NULL))
+#define LOAD_DATA_IN(ADDR) (address_space_ldq_le(((CPUState *) cpu)->as, ADDR, MEMTXATTRS_UNSPECIFIED, NULL))
 
 #define SET_MMU_EXCEPTION(EXCP, N, C, P) { \
   (EXCP).number = N; \
@@ -802,7 +803,7 @@ arc_get_physical_addr_v6(struct CPUState *cs, hwaddr *paddr, vaddr addr,
     return true;
 #else
     CPUARCState *env = &((ARC_CPU(cs))->env);
-    uintptr_t mmu_idx = cpu_mmu_index(env, true);
+    uintptr_t mmu_idx = cpu_mmu_index(env_cpu(env), true);
     int action = mmuv6_decide_action(env, addr, mmu_idx);
     struct mem_exception excp;
     int prot;

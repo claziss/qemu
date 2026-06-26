@@ -23,6 +23,7 @@
 #include "target/arc/regs.h"
 #include "cpu.h"
 #include "exec/translation-block.h"
+#include "accel/tcg/cpu-loop.h"
 #include "qemu/log.h"
 #include "mmu.h"
 
@@ -734,7 +735,7 @@ arc_get_physical_addr_v3(struct CPUState *cs, hwaddr *paddr, vaddr addr,
     return true;
 #else
     CPUARCState *env = &((ARC_CPU(cs))->env);
-    uintptr_t mmu_idx = cpu_mmu_index(env, true);
+    uintptr_t mmu_idx = cpu_mmu_index(env_cpu(env), true);
     int action = decide_action(env, addr, mmu_idx);
     struct mem_exception excp;
 

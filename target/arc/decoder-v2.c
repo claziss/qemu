@@ -23,6 +23,15 @@
 #include "qemu/osdep.h"
 #include "qemu/bswap.h"
 #include "cpu.h"
+/* bfd_mach_arc constants stripped from QEMU 11 dis-asm.h */
+#ifndef bfd_mach_arc_arc600
+# define bfd_mach_arc_arc600   2
+# define bfd_mach_arc_arc601   4
+# define bfd_mach_arc_arc700   3
+# define bfd_mach_arc_arcv2    5
+# define bfd_mach_arc_arcv2em  6
+# define bfd_mach_arc_arcv2hs  7
+#endif
 
 
 
