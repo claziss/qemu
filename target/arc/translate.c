@@ -20,6 +20,8 @@
 
 #include "qemu/osdep.h"
 #include "translate.h"
+#include "exec/helper-proto.h"
+#include "exec/helper-gen.h"
 #include "qemu/qemu-print.h"
 #include "tcg/tcg-op-gvec.h"
 #include "target/arc/semfunc.h"
@@ -1579,6 +1581,11 @@ void arc_cpu_dump_state(CPUState *cs, FILE *f, int flags)
     }
 }
 
+
+/* Helper info symbol definitions (QEMU 11 requirement) */
+#define HELPER_H "helper.h"
+#include "exec/helper-info.c.inc"
+#undef  HELPER_H
 
 /*-*-indent-tabs-mode:nil;tab-width:4;indent-line-function:'insert-tab'-*-*/
 /* vim: set ts=4 sw=4 et: */
