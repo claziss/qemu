@@ -53,7 +53,7 @@ arc_ss.add(files(
 ))
 
 arc_system_ss = ss.source_set()
-arc_system_ss.add(files('arc-semi.c'))
+arc_system_ss.add(when: ['CONFIG_SEMIHOSTING'], if_true: files('arc-semi.c'))
 
 target_arch += {'arc': arc_ss}
 target_system_arch += {'arc': arc_system_ss}

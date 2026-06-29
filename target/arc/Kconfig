@@ -1,5 +1,7 @@
 config ARC32
     bool
+    imply SEMIHOSTING if TCG
 
 config ARC64
     bool
+    imply SEMIHOSTING if TCG
